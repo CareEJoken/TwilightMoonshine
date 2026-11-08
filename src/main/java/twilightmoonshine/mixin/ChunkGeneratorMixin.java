@@ -3,6 +3,7 @@ package twilightmoonshine.mixin;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -42,6 +43,7 @@ public abstract class ChunkGeneratorMixin {
                                                      StructureManager structureManager,
                                                      ChunkAccess chunk,
                                                      StructureTemplateManager templateManager,
+                                                     ResourceKey<Level> dimension,
                                                      CallbackInfo ci) {
         // structure_starts 阶段（createStructures 所在 chunk 状态）chunk 的 noise biomes
         // 尚未生成（MC 的 biomes 阶段在结构阶段之后），chunk.getNoiseBiome 会抛
@@ -52,12 +54,12 @@ public abstract class ChunkGeneratorMixin {
         // 非暮色维度（overworld 等）的 biomeSource 不是 TFBiomeProvider，直接跳过，
         // ctx 保持 null，pickVarietyLandmark 的校验也不会让旧值串扰（见 mixin 的坐标校验）。
         if (!(this.twilightmoonshine$getBiomeSource() instanceof TFBiomeProvider provider)) return;
-        int biomeX = (Math.round(chunk.getPos().x / 16F) << 6) + 2;
-        int biomeZ = (Math.round(chunk.getPos().z / 16F) << 6) + 2;
+        int biomeX = (Math.round(chunk.getPos().x() / 16F) << 6) + 2;
+        int biomeZ = (Math.round(chunk.getPos().z() / 16F) << 6) + 2;
         ResourceKey<Biome> key = provider.getMainBiome(biomeX, biomeZ).unwrapKey().orElse(null);
         if (key != null) {
             MushroomTowerGeneration.CENTER_CONTEXT.set(
-                new CenterContext(chunk.getPos().x, chunk.getPos().z, key));
+                new CenterContext(chunk.getPos().x(), chunk.getPos().z(), key));
         }
     }
 }

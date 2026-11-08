@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,7 +42,7 @@ import twilightmoonshine.TwilightMoonshine;
  * - 唱片停、虫死/走远或区块卸载即散场。
  * 不需要玩家参与，也不依赖暮色之拥（进度判定在 EmbraceAdvancementEvents 里另行检查）。
  */
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class BeetleTrioEvents {
 
     /** 玩家周围扫描播放中唱片机的半径（方块） */
@@ -54,12 +54,12 @@ public class BeetleTrioEvents {
     /** 每 N tick 重新扫描玩家附近，为新的播放中唱片机组队 */
     private static final int SCAN_INTERVAL = 20;
 
-    private static final ResourceLocation SLIME_BEETLE =
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "slime_beetle");
-    private static final ResourceLocation FIRE_BEETLE =
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "fire_beetle");
-    private static final ResourceLocation PINCH_BEETLE =
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "pinch_beetle");
+    private static final Identifier SLIME_BEETLE =
+        Identifier.fromNamespaceAndPath("twilightforest", "slime_beetle");
+    private static final Identifier FIRE_BEETLE =
+        Identifier.fromNamespaceAndPath("twilightforest", "fire_beetle");
+    private static final Identifier PINCH_BEETLE =
+        Identifier.fromNamespaceAndPath("twilightforest", "pinch_beetle");
 
     /** TF 甲虫自己的叫声（按位置播放，SoundEvent 只包 ID，不依赖注册顺序） */
     private static final SoundEvent SLIME_AMBIENT = tfSound("entity.twilightforest.slime_beetle.ambient");
@@ -91,7 +91,7 @@ public class BeetleTrioEvents {
     /** 粗扫描：为每个玩家附近正在播放的唱片机尝试组一支乐队（每 SCAN_INTERVAL 一次） */
     private static void scanForNewBands(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            ServerLevel level = player.serverLevel();
+            ServerLevel level = player.level();
             Map<BlockPos, BeetleBand> bands = BANDS.computeIfAbsent(level.dimension(), k -> new HashMap<>());
             for (BlockPos pos : findPlayingJukeboxes(level, player.blockPosition(), JUKEBOX_SCAN_RANGE)) {
                 if (bands.containsKey(pos)) continue;
@@ -153,7 +153,7 @@ public class BeetleTrioEvents {
         AABB box = new AABB(jukebox).inflate(STAGE_RANGE);
         Entity slime = null, fire = null, pinch = null;
         for (Entity entity : level.getEntitiesOfClass(Entity.class, box, Entity::isAlive)) {
-            ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
             if (id == null) continue;
             if (id.equals(SLIME_BEETLE) && slime == null) {
                 slime = entity;
@@ -170,7 +170,7 @@ public class BeetleTrioEvents {
     }
 
     private static SoundEvent tfSound(String path) {
-        return SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("twilightforest", path));
+        return SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("twilightforest", path));
     }
 
     /** 一个声部：甲虫自己的叫声 */
@@ -260,9 +260,9 @@ public class BeetleTrioEvents {
             double z = beetle.getZ();
 
             // 偶尔叫一声（音高随机浮动），配乐就用唱片机自己的音乐
-            if (level.random.nextInt(4) == 0) {
+            if (level.getRandom().nextInt(4) == 0) {
                 level.playSound(null, x, y, z, part.ambient, SoundSource.NEUTRAL, 0.5F,
-                    0.8F + level.random.nextFloat() * 0.4F);
+                    0.8F + level.getRandom().nextFloat() * 0.4F);
             }
 
             // 头顶冒音符粒子（和原版唱片机旋律粒子同类）

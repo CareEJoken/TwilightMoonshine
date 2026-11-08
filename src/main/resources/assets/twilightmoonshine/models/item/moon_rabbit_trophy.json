@@ -1,5 +1,4 @@
 {
-  "parent": "builtin/entity",
   "textures": {
     "particle": "twilightmoonshine:item/moon_rabbit_trophy"
   },

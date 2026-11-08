@@ -12,12 +12,11 @@ import twilightmoonshine.moonlight.MoonlightState;
 /**
  * 客户端"唤月"渲染：月光激活且处于暮色森林时，在天空阶段之后画满月。
  */
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID, value = Dist.CLIENT)
 public class MoonlightSkyEvents {
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+    public static void onRenderLevel(RenderLevelStageEvent.AfterSky event) {
 
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;

@@ -1,4 +1,4 @@
-# CurseForge Release Materials — The Twilight Moonshine 1.0.0
+# CurseForge Release Materials — The Twilight Moonshine 1.0.1 (MC 26.1.2)
 
 本项目自己的发布物料箱。`CURSEFORGE_PROJECT_DESCRIPTION`（下一节）可直接整段粘贴到
 CurseForge 项目页的 Description 编辑器（支持 Markdown）。
@@ -10,9 +10,9 @@ CurseForge 项目页的 Description 编辑器（支持 Markdown）。
 ````markdown
 # The Twilight Moonshine
 
-An addon for **Twilight Forest** (1.21.1) by CareEJoken.
+An addon for **Twilight Forest** by CareEJoken. Separate downloads are available for Minecraft **1.21.1** and **26.1.2** (NeoForge).
 
-> 中文说明：这是一个暮色森林附属模组：月兔与月光、月光私酿与月石建材、重新启用的蘑菇塔与任务岛、新的药水与秘密配方，以及夕阳甲虫乐队。依赖暮色森林 4.8+。
+> 中文说明：暮色森林附属模组：月兔与月光、月光私酿与月石建材、蘑菇塔与任务岛、新药水与秘密配方，以及夕阳甲虫乐队。请按游戏版本选择文件；26.1.2 版需暮色森林 4.9.3850。
 
 ## What does it do?
 
@@ -36,18 +36,17 @@ An addon for **Twilight Forest** (1.21.1) by CareEJoken.
 
 ## Requirements
 
-- Minecraft 1.21.1
-- NeoForge 21.1.x
-- **[Twilight Forest 4.8+]** — download it from CurseForge
-  (already installed? skip)
-> This addon **requires** the official Twilight Forest mod — it is not included,
-> and it is not available on Modrinth. Grab it here:
-> https://legacy.curseforge.com/minecraft/mc-mods/the-twilight-forest
+| Minecraft | Loader | Required Twilight Forest | Java |
+|---|---|---|---|
+| 1.21.1 | NeoForge 21.1.x | 4.8+ for 1.21.1 | 21 |
+| 26.1.2 | NeoForge 26.1.2.112+ | 4.9.3850 to before 4.10, for 26.1.2 | 25 |
+
+This addon requires the official [Twilight Forest](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest) mod; it is not bundled.
 
 ## Installation
 
-1. Install NeoForge 21.1.x and Twilight Forest 4.8+ for 1.21.1.
-2. Drop `twilightmoonshine-1.0.0.jar` into your `mods` folder.
+1. Install matching Minecraft, NeoForge and Twilight Forest versions from the table.
+2. For Minecraft 26.1.2, drop `twilightmoonshine-26.1.2-1.0.1.jar` into your `mods` folder on both client and server. Keep using the separate 1.21.1 file for old instances.
 3. Launch and enjoy.
 
 ## Credits
@@ -68,14 +67,14 @@ Found a bug or have an idea? Leave a comment on this project page.
 | 项目类型 | Mod |
 | 分类 | Addons → Twilight Forest（若列表里没有就选 Addons/Adventure and RPG,并在描述里写清是 TF 附属） |
 | 图标 | `pack.png`（512×512，位于 src/main/resources，可直接使用） |
-| 版本号 | 1.0.0（与 gradle.properties 的 `mod_version` 一致） |
+| 版本号 | 1.0.1（与 gradle.properties 的 `mod_version` 一致） |
 
 ## 3. 上传文件步骤（重要）
 
-1. 在项目页 **Files → Upload File** 上传 `D:\twilight forest\TwilightMoonshine\build\libs\twilightmoonshine-1.0.0.jar`（此 jar 为 release 构建，无任何实验/调试代码残留）。
-2. 选择游戏版本：**1.21.1**；Modloader：**NeoForge 21.1.220**（上传页面的版本下拉里选 21.1.220；如果是列表勾选就把看到的最接近的 21.1.x 勾上）。
+1. 在已有项目的 **Files → Upload File** 上传 `D:\twilight forest\TwilightMoonshine\build\libs\twilightmoonshine-26.1.2-1.0.1.jar`，不必为新版新建项目，不上传测试模组或暮色依赖 jar。
+2. 游戏版本只选 **26.1.2**；Mod Loader 只选 **NeoForge**。文件名设为 `The Twilight Moonshine 1.0.1 - MC 26.1.2 (NeoForge)`；建议发布类型 **Beta**，完成实际游戏与多人验收后再改为 Release。
 3. **依赖标记（关键）**：在 Upload 页面的 **Dependencies** 区域搜索 *Twilight Forest*，将其标记为 **Required**。这样玩家缺 TF 时 CurseForge 会自动提示并一键安装。
-4. 发布前用 **Edit / Review** 检查：文件 `LICENSE`（MIT）、changelog 贴 `CHANGELOG.md` 的 1.0.0 一节。
+4. 发布前用 **Edit / Review** 检查：许可证 MIT；changelog 贴 `CHANGELOG.md` 的 1.0.1 一节。保留现有 1.21.1 下载，不要把本 jar 同时标为 1.21.1、Fabric 或 Quilt。
 5. 发布为 Public 后，项目页 Get URL → 已写入 `neoforge.mods.toml` 的 `displayURL` 字段（NeoForge 21.1 起为 `displayURL`，显示在游戏内模组列表界面；Forge 老式 `[mods.<modid>.links]` 子树在 NeoForge 21.1 已不支持）。
 
 ## 4. 截图清单（CurseForge 新项目要求 ≥3 张，建议 5-8 张）
@@ -91,4 +90,12 @@ Found a bug or have an idea? Leave a comment on this project page.
 7. 妖精之眼/荧光引路的秘密配方探索场景（荧光药水或挖开秘密页）
 8. 夕阳甲虫乐队进度达成画面（三只甲虫 + 唱机共鸣）
 
-> 说明：蘑菇塔与任务岛的坐标可在配置里调整或按种子搜索；若临时开 `/locate mushroom_tower`（本 mod 提供的是地图装饰，原版 `/locate` 对本 mod 的塔不一定有效——这句话按实际情况核对后保留或删除）。
+## 5. 分支维护与验证
+
+`1.21.1` 保留旧版与已提交的蘑菇塔装饰修改；`26.1.2` 放新版源码、资源与构建配置。修改和构建都在仓库根目录进行；切换分支后执行 `clean build`，使用对应 Java 版本。
+
+服务端集成检查覆盖月兔生成、投喂膨胀与命中箱、存档往返、药水交换、战利品奖励、私酿效果、秘密配方存档、药箭合成与配方书、进度加载、蘑菇塔子结构/梯子/装饰生成、任务岛 schematic 放置与结构片存档。
+
+客户端启动烟雾检查通过：资源重载、全部 15 个物品模型烘焙、旋转战利品模型注册，以及月兔模型动画初始化。
+
+自动测试是烟雾/集成检查，不等同于完整游戏验收。发布前还需实际检查月兔动画、战利品摆放/佩戴、药水颜色、暮色光照与月亮、甲虫乐队、地图与真实新地形生成，以及多人同步。建议先发布 Beta。

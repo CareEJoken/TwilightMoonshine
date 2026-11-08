@@ -11,7 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -30,10 +30,10 @@ import twilightmoonshine.TwilightMoonshine;
 public class SecretRecipe extends CustomRecipe {
 
     private final Item result;
-    private final List<ResourceLocation> candidates;
+    private final List<Identifier> candidates;
 
-    public SecretRecipe(Item result, List<ResourceLocation> candidates) {
-        super(CraftingBookCategory.MISC);
+    public SecretRecipe(Item result, List<Identifier> candidates) {
+        super();
         this.result = result;
         this.candidates = candidates;
     }
@@ -55,45 +55,34 @@ public class SecretRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider access) {
-        return getResultItem(access);
+    public ItemStack assemble(CraftingInput input) {
+        return getResultItem();
     }
 
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider access) {
+    public ItemStack getResultItem() {
         return new ItemStack(this.result, 1);
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return true;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return TwilightMoonshine.SECRET_RECIPE_SERIALIZER.get();
     }
 
-    public static class Serializer implements RecipeSerializer<SecretRecipe> {
+    public static class Serializer {
 
         public static final MapCodec<SecretRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("result").forGetter(o -> o.result),
-            ResourceLocation.CODEC.listOf().fieldOf("candidates").forGetter(o -> o.candidates)
+            Identifier.CODEC.listOf().fieldOf("candidates").forGetter(o -> o.candidates)
         ).apply(instance, SecretRecipe::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, SecretRecipe> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(Registries.ITEM), o -> o.result,
-            ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()), o -> o.candidates,
+            Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()), o -> o.candidates,
             SecretRecipe::new);
 
-        @Override
-        public MapCodec<SecretRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, SecretRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
     }
 }

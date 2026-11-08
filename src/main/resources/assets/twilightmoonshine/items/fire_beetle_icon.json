@@ -1,0 +1,9 @@
+{
+  "model": {
+    "model": {
+      "type": "twilightmoonshine:fire_beetle_icon"
+    },
+    "type": "minecraft:special",
+    "base": "twilightmoonshine:item/fire_beetle_icon"
+  }
+}

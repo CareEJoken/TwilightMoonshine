@@ -7,7 +7,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import twilightmoonshine.TwilightMoonshine;
 
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class BrewingSetup {
 
     @SubscribeEvent

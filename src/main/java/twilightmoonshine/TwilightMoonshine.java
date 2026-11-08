@@ -6,7 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -69,7 +69,7 @@ public class TwilightMoonshine {
 
     public static final DeferredHolder<MapDecorationType, MapDecorationType> MUSHROOM_TOWER =
         MAP_DECORATIONS.register("mushroom_tower", () -> new MapDecorationType(
-            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_tower"),
+            Identifier.fromNamespaceAndPath(MODID, "mushroom_tower"),
             true, -1, false, true
         ));
 
@@ -95,35 +95,35 @@ public class TwilightMoonshine {
             .of(MoonRabbit::new, MobCategory.CREATURE)
             .sized(0.8F, 1.0F)
             .clientTrackingRange(8)
-            .build("moon_rabbit"));
+            .build(net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(MODID, "moon_rabbit"))));
 
     // --- Blocks ---
     public static final DeferredRegister<Block> BLOCKS =
         DeferredRegister.create(Registries.BLOCK, MODID);
 
     public static final DeferredHolder<Block, MoonRabbitTrophyBlock> MOON_RABBIT_TROPHY_BLOCK =
-        BLOCKS.register("moon_rabbit_trophy", () -> new MoonRabbitTrophyBlock(BlockBehaviour.Properties.of().instabreak()));
+        BLOCKS.register("moon_rabbit_trophy", () -> new MoonRabbitTrophyBlock(blockProperties("moon_rabbit_trophy").instabreak()));
 
     public static final DeferredHolder<Block, MoonRabbitTrophyWallBlock> MOON_RABBIT_WALL_TROPHY_BLOCK =
-        BLOCKS.register("moon_rabbit_wall_trophy", () -> new MoonRabbitTrophyWallBlock(BlockBehaviour.Properties.of().instabreak()));
+        BLOCKS.register("moon_rabbit_wall_trophy", () -> new MoonRabbitTrophyWallBlock(blockProperties("moon_rabbit_wall_trophy").instabreak()));
 
     // --- Moon stone brick family（4 个月石砖合成一格的建筑方块，材质为暖白色版本）---
     public static final DeferredHolder<Block, Block> MOON_STONE =
-        BLOCKS.register("moon_stone", () -> new Block(BlockBehaviour.Properties.of()
+        BLOCKS.register("moon_stone", () -> new Block(blockProperties("moon_stone")
             .strength(1.5F, 6.0F)
             .requiresCorrectToolForDrops()));
 
     public static final DeferredHolder<Block, StairBlock> MOON_STONE_STAIRS =
         BLOCKS.register("moon_stone_stairs", () -> new StairBlock(MOON_STONE.get().defaultBlockState(),
-            BlockBehaviour.Properties.of()
+            blockProperties("moon_stone_stairs")
                 .strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
 
     public static final DeferredHolder<Block, SlabBlock> MOON_STONE_SLAB =
-        BLOCKS.register("moon_stone_slab", () -> new SlabBlock(BlockBehaviour.Properties.of()
+        BLOCKS.register("moon_stone_slab", () -> new SlabBlock(blockProperties("moon_stone_slab")
             .strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
 
     public static final DeferredHolder<Block, WallBlock> MOON_STONE_WALL =
-        BLOCKS.register("moon_stone_wall", () -> new WallBlock(BlockBehaviour.Properties.of()
+        BLOCKS.register("moon_stone_wall", () -> new WallBlock(blockProperties("moon_stone_wall")
             .strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
 
     // --- Block entities ---
@@ -131,70 +131,68 @@ public class TwilightMoonshine {
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MoonRabbitTrophyBlockEntity>> MOON_RABBIT_TROPHY_BLOCK_ENTITY =
-        BLOCK_ENTITIES.register("moon_rabbit_trophy", () -> BlockEntityType.Builder
-            .of(MoonRabbitTrophyBlockEntity::new, MOON_RABBIT_TROPHY_BLOCK.get(), MOON_RABBIT_WALL_TROPHY_BLOCK.get())
-            .build(null));
+        BLOCK_ENTITIES.register("moon_rabbit_trophy", () -> new BlockEntityType<>(MoonRabbitTrophyBlockEntity::new, java.util.Set.of(MOON_RABBIT_TROPHY_BLOCK.get(), MOON_RABBIT_WALL_TROPHY_BLOCK.get())));
 
     // --- Items ---
     public static final DeferredRegister<Item> ITEMS =
         DeferredRegister.create(Registries.ITEM, MODID);
 
     public static final DeferredHolder<Item, Item> MOON_STONE_SHARD =
-        ITEMS.register("moon_stone_shard", () -> new Item(new Item.Properties()));
+        ITEMS.register("moon_stone_shard", () -> new Item(itemProperties("moon_stone_shard")));
 
     public static final DeferredHolder<Item, Item> GLOW_ESSENCE =
-        ITEMS.register("twilight_glow_essence", () -> new Item(new Item.Properties()));
+        ITEMS.register("twilight_glow_essence", () -> new Item(itemProperties("twilight_glow_essence")));
 
     public static final DeferredHolder<Item, Item> TWILIGHT_PLANT_EXTRACT =
-        ITEMS.register("twilight_plant_extract", () -> new Item(new Item.Properties()));
+        ITEMS.register("twilight_plant_extract", () -> new Item(itemProperties("twilight_plant_extract")));
 
     // TODO 月之铃（未完成，临时禁用）：
     // 月之铃：右键切换暮色森林"月光"（月亮出现 + 天光提升）
     // public static final DeferredHolder<Item, Item> MOON_BELL =
-    //     ITEMS.register("moon_bell", () -> new MoonBellItem(new Item.Properties().stacksTo(1)));
+    //     ITEMS.register("moon_bell", () -> new MoonBellItem(itemProperties("moon_bell").stacksTo(1)));
 
     // 月光私酿：饮后 8 分钟抗火+水肺+夜视；由月兔用三种药水交换获得
     public static final DeferredHolder<Item, MoonshineItem> MOONSHINE =
-        ITEMS.register("moonshine", () -> new MoonshineItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+        ITEMS.register("moonshine", () -> new MoonshineItem(itemProperties("moonshine").stacksTo(16).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.DEFAULT_DRINK)));
 
     // 暮色合金粉末：经秘密配方系统合成（配方通过神秘书页/诱怪等渠道解锁；材质为占位图，后续替换）
     public static final DeferredHolder<Item, Item> TWILIGHT_ALLOY =
-        ITEMS.register("twilight_alloy", () -> new Item(new Item.Properties()));
+        ITEMS.register("twilight_alloy", () -> new Item(itemProperties("twilight_alloy")));
 
     // 神秘书页：秘密配方渠道的实物奖励（月兔喷嚏 / 吸引动物 / 荧光引路），
     // 右键翻开后不消耗并解锁一张配方，之后成为对应配方的"配方卡"（绑定配方存在 custom_data，见 SecretPageItem）
     public static final DeferredHolder<Item, SecretPageItem> SECRET_PAGE =
-        ITEMS.register("secret_page", () -> new SecretPageItem(new Item.Properties().stacksTo(16)));
+        ITEMS.register("secret_page", () -> new SecretPageItem(itemProperties("secret_page").stacksTo(16)));
 
     // 喷火甲虫图标物品：仅用作"夕阳甲虫乐队"进度图标，ISTER 渲染 TF 喷火甲虫 3D 模型
     public static final DeferredHolder<Item, Item> FIRE_BEETLE_ICON =
-        ITEMS.register("fire_beetle_icon", () -> new Item(new Item.Properties()));
+        ITEMS.register("fire_beetle_icon", () -> new Item(itemProperties("fire_beetle_icon")));
 
     public static final DeferredHolder<Item, StandingAndWallBlockItem> MOON_RABBIT_TROPHY =
         ITEMS.register("moon_rabbit_trophy", () -> new StandingAndWallBlockItem(
             MOON_RABBIT_TROPHY_BLOCK.get(), MOON_RABBIT_WALL_TROPHY_BLOCK.get(),
-            new Item.Properties().rarity(Rarity.UNCOMMON), Direction.DOWN));
+            Direction.DOWN, itemProperties("moon_rabbit_trophy").rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build())));
 
     // --- Moon stone family items ---
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_ITEM =
-        ITEMS.register("moon_stone", () -> new BlockItem(MOON_STONE.get(), new Item.Properties()));
+        ITEMS.register("moon_stone", () -> new BlockItem(MOON_STONE.get(), itemProperties("moon_stone")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_STAIRS_ITEM =
-        ITEMS.register("moon_stone_stairs", () -> new BlockItem(MOON_STONE_STAIRS.get(), new Item.Properties()));
+        ITEMS.register("moon_stone_stairs", () -> new BlockItem(MOON_STONE_STAIRS.get(), itemProperties("moon_stone_stairs")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_SLAB_ITEM =
-        ITEMS.register("moon_stone_slab", () -> new BlockItem(MOON_STONE_SLAB.get(), new Item.Properties()));
+        ITEMS.register("moon_stone_slab", () -> new BlockItem(MOON_STONE_SLAB.get(), itemProperties("moon_stone_slab")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_WALL_ITEM =
-        ITEMS.register("moon_stone_wall", () -> new BlockItem(MOON_STONE_WALL.get(), new Item.Properties()));
+        ITEMS.register("moon_stone_wall", () -> new BlockItem(MOON_STONE_WALL.get(), itemProperties("moon_stone_wall")));
 
     // 月石碎片堆：9 个碎片压缩合成（参考 TF 装甲碎片堆），烧炼成月石砖
     public static final DeferredHolder<Item, Item> MOON_STONE_SHARD_PILE =
-        ITEMS.register("moon_stone_shard_pile", () -> new Item(new Item.Properties()));
+        ITEMS.register("moon_stone_shard_pile", () -> new Item(itemProperties("moon_stone_shard_pile")));
 
     // 月石砖：月石碎片堆烧炼而成（参考 TF 骑士锭），4 个合成一格月石砖块
     public static final DeferredHolder<Item, Item> MOON_STONE_BRICK =
-        ITEMS.register("moon_stone_brick", () -> new Item(new Item.Properties()));
+        ITEMS.register("moon_stone_brick", () -> new Item(itemProperties("moon_stone_brick")));
 
     // --- Spawn eggs ---
     public static final DeferredRegister<Item> SPAWN_EGGS =
@@ -202,7 +200,7 @@ public class TwilightMoonshine {
 
     public static final DeferredHolder<Item, SpawnEggItem> MOON_RABBIT_SPAWN_EGG =
         SPAWN_EGGS.register("moon_rabbit_spawn_egg", () -> new SpawnEggItem(
-            MOON_RABBIT.value(), 0xFFFFFF, 0x43364E, new Item.Properties()));
+            itemProperties("moon_rabbit_spawn_egg").spawnEgg(MOON_RABBIT.value())));
 
     // --- Mob effects ---
     public static final DeferredRegister<MobEffect> MOB_EFFECTS =
@@ -218,37 +216,37 @@ public class TwilightMoonshine {
 
     // 抗性药水：酿造配方已移除，物品保留
     public static final DeferredHolder<Potion, Potion> RESISTANCE_POTION =
-        POTIONS.register("resistance", () -> new Potion(
-            new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 3600)));
+        POTIONS.register("resistance", () -> new Potion("resistance",
+            new MobEffectInstance(MobEffects.RESISTANCE, 3600)));
 
     public static final DeferredHolder<Potion, Potion> LONG_RESISTANCE_POTION =
-        POTIONS.register("long_resistance", () -> new Potion(
-            new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 9600)));
+        POTIONS.register("long_resistance", () -> new Potion("long_resistance",
+            new MobEffectInstance(MobEffects.RESISTANCE, 9600)));
 
     public static final DeferredHolder<Potion, Potion> STRONG_RESISTANCE_POTION =
-        POTIONS.register("strong_resistance", () -> new Potion(
-            new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1800, 1)));
+        POTIONS.register("strong_resistance", () -> new Potion("strong_resistance",
+            new MobEffectInstance(MobEffects.RESISTANCE, 1800, 1)));
 
     // 微微发亮的药水 — 无效果基底，类似平凡的药水
     public static final DeferredHolder<Potion, Potion> FAINTLY_GLOWING_POTION =
-        POTIONS.register("faintly_glowing", () -> new Potion());
+        POTIONS.register("faintly_glowing", () -> new Potion("faintly_glowing"));
 
     // 荧光药水 — 发光效果（无加强版）
     public static final DeferredHolder<Potion, Potion> GLOW_POTION =
-        POTIONS.register("glow", () -> new Potion(
+        POTIONS.register("glow", () -> new Potion("glow",
             new MobEffectInstance(MobEffects.GLOWING, 3600)));
 
     public static final DeferredHolder<Potion, Potion> LONG_GLOW_POTION =
-        POTIONS.register("long_glow", () -> new Potion(
+        POTIONS.register("long_glow", () -> new Potion("long_glow",
             new MobEffectInstance(MobEffects.GLOWING, 9600)));
 
     // 暮色药水 — 暮色之拥效果，只有一个等级（无加强版）
     public static final DeferredHolder<Potion, Potion> TWILIGHT_POTION =
-        POTIONS.register("twilight", () -> new Potion(
+        POTIONS.register("twilight", () -> new Potion("twilight",
             new MobEffectInstance(TWILIGHT_EMBRACE, 3600)));
 
     public static final DeferredHolder<Potion, Potion> LONG_TWILIGHT_POTION =
-        POTIONS.register("long_twilight", () -> new Potion(
+        POTIONS.register("long_twilight", () -> new Potion("long_twilight",
             new MobEffectInstance(TWILIGHT_EMBRACE, 9600)));
 
     // --- Recipe serializers ---
@@ -257,12 +255,12 @@ public class TwilightMoonshine {
 
     // 药水 + 8 箭 → 8 特殊箭（光灵箭 / 暮色之箭）
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PotionArrowRecipe>> POTION_ARROW_SERIALIZER =
-        RECIPE_SERIALIZERS.register("potion_arrow", PotionArrowRecipe.Serializer::new);
+        RECIPE_SERIALIZERS.register("potion_arrow", () -> new RecipeSerializer<>(PotionArrowRecipe.Serializer.CODEC, PotionArrowRecipe.Serializer.STREAM_CODEC));
 
     // 秘密材料配方：JSON 给 5 个候选材料，按世界种子抽 3 个（详见 SecretRecipe），
     // 用于暮色植物萃取液 / 暮色荧光精华 / 暮色合金粉末的工作台合成
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SecretRecipe>> SECRET_RECIPE_SERIALIZER =
-        RECIPE_SERIALIZERS.register("secret", SecretRecipe.Serializer::new);
+        RECIPE_SERIALIZERS.register("secret", () -> new RecipeSerializer<>(SecretRecipe.Serializer.CODEC, SecretRecipe.Serializer.STREAM_CODEC));
 
     // --- Creative tab ---
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
@@ -314,30 +312,39 @@ public class TwilightMoonshine {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> MOON_RABBIT_AMBIENT =
         SOUNDS.register("moon_rabbit.ambient", () -> SoundEvent.createVariableRangeEvent(
-            ResourceLocation.fromNamespaceAndPath(MODID, "moon_rabbit.ambient")));
+            Identifier.fromNamespaceAndPath(MODID, "moon_rabbit.ambient")));
 
     public static final DeferredHolder<SoundEvent, SoundEvent> MOON_RABBIT_HURT =
         SOUNDS.register("moon_rabbit.hurt", () -> SoundEvent.createVariableRangeEvent(
-            ResourceLocation.fromNamespaceAndPath(MODID, "moon_rabbit.hurt")));
+            Identifier.fromNamespaceAndPath(MODID, "moon_rabbit.hurt")));
 
     public static final DeferredHolder<SoundEvent, SoundEvent> MOON_RABBIT_DEATH =
         SOUNDS.register("moon_rabbit.death", () -> SoundEvent.createVariableRangeEvent(
-            ResourceLocation.fromNamespaceAndPath(MODID, "moon_rabbit.death")));
+            Identifier.fromNamespaceAndPath(MODID, "moon_rabbit.death")));
 
     public static final DeferredHolder<SoundEvent, SoundEvent> MOON_RABBIT_JUMP =
         SOUNDS.register("moon_rabbit.jump", () -> SoundEvent.createVariableRangeEvent(
-            ResourceLocation.fromNamespaceAndPath(MODID, "moon_rabbit.jump")));
+            Identifier.fromNamespaceAndPath(MODID, "moon_rabbit.jump")));
 
     // 喷嚏前兆：复用原版熊猫吸气音频（准备打喷嚏阶段播放）
     public static final DeferredHolder<SoundEvent, SoundEvent> MOON_RABBIT_PRE_SNEEZE =
         SOUNDS.register("moon_rabbit.pre_sneeze", () -> SoundEvent.createVariableRangeEvent(
-            ResourceLocation.fromNamespaceAndPath(MODID, "moon_rabbit.pre_sneeze")));
+            Identifier.fromNamespaceAndPath(MODID, "moon_rabbit.pre_sneeze")));
 
     // 打喷嚏：复用原版熊猫打喷嚏音频，仅在喷出物品时播放，字幕显示"月兔：打喷嚏"
     public static final DeferredHolder<SoundEvent, SoundEvent> MOON_RABBIT_SNEEZE =
         SOUNDS.register("moon_rabbit.sneeze", () -> SoundEvent.createVariableRangeEvent(
-            ResourceLocation.fromNamespaceAndPath(MODID, "moon_rabbit.sneeze")));
+            Identifier.fromNamespaceAndPath(MODID, "moon_rabbit.sneeze")));
 
+    private static Item.Properties itemProperties(String id) {
+        return new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(Registries.ITEM,
+            Identifier.fromNamespaceAndPath(MODID, id)));
+    }
+
+    private static BlockBehaviour.Properties blockProperties(String id) {
+        return BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK,
+            Identifier.fromNamespaceAndPath(MODID, id)));
+    }
     public TwilightMoonshine(IEventBus modEventBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 

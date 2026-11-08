@@ -2,7 +2,7 @@ package twilightmoonshine.moonlight;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import twilightmoonshine.TwilightMoonshine;
@@ -23,7 +23,7 @@ public final class MoonlightState {
 
     /** 暮色森林维度注册键 */
     private static final ResourceKey<Level> TF_DIMENSION = ResourceKey.create(Registries.DIMENSION,
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "twilight_forest"));
+        Identifier.fromNamespaceAndPath("twilightforest", "twilight_forest"));
 
     /** 客户端标志：由服务端 MoonlightSyncPayload 同步 */
     private static boolean clientActive;
@@ -45,7 +45,7 @@ public final class MoonlightState {
 
     /** 该世界是否处于"月光"状态（客户端读标志，服务端读存档数据） */
     public static boolean isActive(Level level) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return clientActive;
         }
         if (level instanceof ServerLevel serverLevel) {

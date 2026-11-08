@@ -1,92 +1,57 @@
 package twilightmoonshine.client;
 
-import com.google.common.base.Suppliers;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import com.mojang.serialization.MapCodec;
+import java.util.function.Consumer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.resources.Identifier;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import twilightforest.client.model.entity.FireBeetleModel;
-import twilightmoonshine.TwilightMoonshine;
 
-import java.util.function.Supplier;
-
-/**
- * 喷火甲虫图标物品渲染器（"夕阳甲虫乐队"进度图标用）：
- * GUI 里以 30° 俯角渲染 TF 喷火甲虫 3D 模型，固定为 -45° 朝向（同进度页暂停帧）。
- */
-public class FireBeetleIconISTER extends BlockEntityWithoutLevelRenderer {
-
-    private static final ResourceLocation TEXTURE =
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "textures/entity/firebeetle.png");
-
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
-        ResourceLocation.fromNamespaceAndPath(TwilightMoonshine.MODID, "fire_beetle_icon"), "main");
-
-    public static final Supplier<FireBeetleIconISTER> INSTANCE = Suppliers.memoize(FireBeetleIconISTER::new);
-
-    public static final IClientItemExtensions CLIENT_ITEM_EXTENSION = Util.make(() -> new IClientItemExtensions() {
-        @Override
-        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-            return INSTANCE.get();
-        }
-    });
-
-    private FireBeetleModel beetle;
-
-    private FireBeetleIconISTER() {
-        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
-        this.beetle = new FireBeetleModel(Minecraft.getInstance().getEntityModels().bakeLayer(LAYER_LOCATION));
-    }
+public record FireBeetleIconISTER(FireBeetleModel model) implements NoDataSpecialModelRenderer {
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.parse("twilightmoonshine:fire_beetle_icon"), "main");
+    private static final Identifier TEXTURE = Identifier.parse("twilightforest:textures/entity/firebeetle.png");
 
     @Override
-    public void onResourceManagerReload(ResourceManager manager) {
-        this.beetle = new FireBeetleModel(Minecraft.getInstance().getEntityModels().bakeLayer(LAYER_LOCATION));
-    }
-
-    @Override
-    public void renderByItem(ItemStack stack, ItemDisplayContext camera, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (camera == ItemDisplayContext.GUI) {
-            Lighting.setupFor3DItems();
-            pose.pushPose();
-            // 最终画面空间微调：甲虫整体再往左上方挪 ~2.4px（0.15 单位），图标居中余量
-            pose.translate(0.05F, 17.5F/16.0F, 0.0F);
-            // pose.translate(0.5F, 0.5F, 0.5F);          // 图标中心
-            pose.mulPose(Axis.XP.rotationDegrees(30));   // 30° 俯角
-            // 不旋转：固定为进度页暂停时的 -45° 静止帧。
-            // toast 走同一渲染管线且只有 16px 大，自转时旋转轴不在虫身中心会绕外甩，直接禁用。
-            pose.mulPose(Axis.YN.rotationDegrees(-45.0F));
-            //pose.translate(-0.5F, -0.5F, -0.5F);       // 旋转后回到模型坐标系原点
-            //pose.translate(0.0F, 0.25F, 0.0F);         // 抬高 0.25（同"完美的羊"谜题羊奖杯图标）
-            pose.scale(0.6F, 0.6F, 0.6F);                // 甲虫宽约 26px，缩到 15.6px 适配 16px 图标
-            this.renderBeetle(pose, buffers, light);
-            pose.popPose();
-        } else {
-            this.renderBeetle(pose, buffers, light);
-        }
-    }
-
-    private void renderBeetle(PoseStack pose, MultiBufferSource buffers, int light) {
+    public void submit(PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
         pose.pushPose();
-        pose.translate(0.5D, 0.0D, 0.5D);
-        // 180°：正面朝屏幕（同"完美的羊"奖杯 GUI 的 180° 朝向），否则甲虫是背对着观众
-        pose.mulPose(Axis.YP.rotationDegrees(180.0F));
-        pose.scale(-1.0F, -1.0F, 1.0F);
-        // 参考"完美的羊"奖杯的做法，模型中心才是旋转中心；TF 甲虫模型几何全部位于
-        // y≈[13,22]（模型单位）的"底板上方"，把几何中心平移回原点，图标才真正居中
-        pose.translate(0.0F,  0.0F, 0.0F);
-        this.beetle.setupAnim(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-        this.beetle.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, OverlayTexture.NO_OVERLAY);
+        pose.translate(0.05F, 17.5F / 16.0F, 0);
+        pose.mulPose(Axis.XP.rotationDegrees(30));
+        pose.mulPose(Axis.YN.rotationDegrees(-45));
+        pose.scale(0.6F, 0.6F, 0.6F);
+        pose.translate(0.5F, 0, 0.5F);
+        pose.mulPose(Axis.YP.rotationDegrees(180));
+        pose.scale(-1, -1, 1);
+        collector.submitModel(model, new LivingEntityRenderState(), pose, RenderTypes.entityCutout(TEXTURE), light, overlay, -1, null, outline, null);
         pose.popPose();
+    }
+    @Override
+    public void getExtents(Consumer<Vector3fc> output) {
+        for (int corner = 0; corner < 8; corner++) {
+            output.accept(new Vector3f(
+                (corner & 1) == 0 ? -0.5F : 1.5F,
+                (corner & 2) == 0 ? -0.5F : 1.5F,
+                (corner & 4) == 0 ? -0.5F : 1.5F));
+        }
+    }
+
+    public record Unbaked() implements NoDataSpecialModelRenderer.Unbaked {
+        public static final MapCodec<Unbaked> CODEC = MapCodec.unit(new Unbaked());
+        @Override
+        public MapCodec<Unbaked> type() {
+            return CODEC;
+        }
+
+        @Override
+        public SpecialModelRenderer<Void> bake(BakingContext context) {
+            return new FireBeetleIconISTER(new FireBeetleModel(context.entityModelSet().bakeLayer(LAYER_LOCATION)));
+        }
     }
 }

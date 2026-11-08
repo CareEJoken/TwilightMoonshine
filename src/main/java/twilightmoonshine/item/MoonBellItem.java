@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,26 +27,26 @@ public class MoonBellItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) {
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
         ServerLevel serverLevel = (ServerLevel) level;
 
         if (!MoonlightState.isTwilightForest(serverLevel)) {
-            player.displayClientMessage(
-                Component.translatable("item.twilightmoonshine.moon_bell.wrong_dimension"), true);
-            return InteractionResultHolder.fail(stack);
+            player.sendOverlayMessage(
+                Component.translatable("item.twilightmoonshine.moon_bell.wrong_dimension"));
+            return InteractionResult.FAIL;
         }
 
         MoonlightWorldData data = MoonlightWorldData.get(serverLevel);
         boolean nowActive = !data.isActive();
         data.setActive(nowActive);
 
-        player.getCooldowns().addCooldown(this, 20);
-        player.displayClientMessage(Component.translatable(
-            nowActive ? "item.twilightmoonshine.moon_bell.on" : "item.twilightmoonshine.moon_bell.off"), true);
+        player.getCooldowns().addCooldown(stack, 20);
+        player.sendOverlayMessage(Component.translatable(
+            nowActive ? "item.twilightmoonshine.moon_bell.on" : "item.twilightmoonshine.moon_bell.off"));
         MoonlightSyncPayload.broadcast(serverLevel, nowActive);
         // 暂时复用原版钟声（block.bell.resonate），以后换自定义音效
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 2.0F, 1.0F);
@@ -55,6 +55,6 @@ public class MoonBellItem extends Item {
         // if (player instanceof ServerPlayer serverPlayer) {
         //     TwilightMoonshine.MOON_BELL_USED_TRIGGER.get().trigger(serverPlayer);
         // }
-        return InteractionResultHolder.consume(stack);
+        return InteractionResult.CONSUME;
     }
 }

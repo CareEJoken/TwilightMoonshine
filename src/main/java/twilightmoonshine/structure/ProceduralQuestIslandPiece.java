@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -58,9 +58,9 @@ public class ProceduralQuestIslandPiece extends StructurePiece {
 
     public ProceduralQuestIslandPiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(TwilightMoonshine.QUEST_ISLAND_PIECE.value(), tag);
-        this.originX = tag.getInt("OX");
-        this.originY = tag.getInt("OY");
-        this.originZ = tag.getInt("OZ");
+        this.originX = tag.getIntOr("OX", 0);
+        this.originY = tag.getIntOr("OY", 0);
+        this.originZ = tag.getIntOr("OZ", 0);
     }
 
     @Override
@@ -183,7 +183,7 @@ public class ProceduralQuestIslandPiece extends StructurePiece {
                 rabbit.setYRot(rabbitRng.nextFloat() * 360.0F);
                 rabbit.setPersistenceRequired();
                 rabbit.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos),
-                    MobSpawnType.STRUCTURE, null);
+                    EntitySpawnReason.STRUCTURE, null);
                 level.getLevel().addFreshEntity(rabbit);
             }
         }

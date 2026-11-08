@@ -12,7 +12,7 @@ import twilightmoonshine.TwilightMoonshine;
  * 玩家登录 / 切换维度时，把当前"月光"状态补发给该玩家，
  * 保证所有客户端的标志与服务端一致。
  */
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class MoonlightEvents {
 
     @SubscribeEvent

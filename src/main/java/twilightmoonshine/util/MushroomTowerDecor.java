@@ -556,7 +556,7 @@ public final class MushroomTowerDecor {
 	 * 返回它的世界 y；整列都没有就返回 {@link #NO_GROUND}。
 	 */
 	private static int groundUnder(WorldGenLevel world, BlockPos from) {
-		for (int y = from.getY(); y >= world.getMinBuildHeight(); y--) {
+		for (int y = from.getY(); y >= world.getMinY(); y--) {
 			BlockState state = world.getBlockState(new BlockPos(from.getX(), y, from.getZ()));
 			if (state.isAir() || !state.getFluidState().isEmpty()) continue;
 			return y;
@@ -579,7 +579,7 @@ public final class MushroomTowerDecor {
 	 * 扫到它和扫穿它看到更下面的地形，对"这格是不是地形"是同一个答案。
 	 */
 	private static int terrainUnder(WorldGenLevel world, BlockPos from) {
-		for (int y = from.getY(); y >= world.getMinBuildHeight(); y--) {
+		for (int y = from.getY(); y >= world.getMinY(); y--) {
 			BlockPos pos = new BlockPos(from.getX(), y, from.getZ());
 			BlockState state = world.getBlockState(pos);
 			if (state.isAir() || !state.getFluidState().isEmpty()) continue;

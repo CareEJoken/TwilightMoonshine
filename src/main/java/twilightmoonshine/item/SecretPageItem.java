@@ -4,10 +4,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,24 +36,24 @@ public class SecretPageItem extends Item {
     }
 
     /** 把配方 ID 写进 custom_data 组件（recipe 键）；"空格子" = 未绑定配方的白页 */
-    public static void bindRecipe(ItemStack stack, ResourceLocation recipe) {
+    public static void bindRecipe(ItemStack stack, Identifier recipe) {
         CompoundTag tag = new CompoundTag();
         tag.putString(TAG_RECIPE, recipe.toString());
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     /** 读出绑定的配方 ID；未绑定返回 null */
-    public static ResourceLocation getRecipe(ItemStack stack) {
+    public static Identifier getRecipe(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data == null) return null;
-        String s = data.copyTag().getString(TAG_RECIPE);
-        return s.isEmpty() ? null : ResourceLocation.tryParse(s);
+        String s = data.copyTag().getStringOr(TAG_RECIPE, "");
+        return s.isEmpty() ? null : Identifier.tryParse(s);
     }
 
     /** 这一页是否已翻开（翻开后才有附魔光效） */
     public static boolean isOpened(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data != null && data.copyTag().getBoolean(TAG_OPENED);
+        return data != null && data.copyTag().getBooleanOr(TAG_OPENED, false);
     }
 
     /** 打上"已翻开"标记（保留 recipe 键） */
@@ -71,7 +71,7 @@ public class SecretPageItem extends Item {
     }
 
     /** 把绑定页"变身"为配方卡：按绑定配方改名（去斜体）+ 标记翻开（附魔光效）。幂等 */
-    private static void applyOpenedLook(ItemStack stack, ResourceLocation recipe) {
+    private static void applyOpenedLook(ItemStack stack, Identifier recipe) {
         Component cardName = boundRecipeDisplayName(recipe);
         if (cardName != null && !cardName.equals(stack.getHoverName())) {
             stack.set(DataComponents.CUSTOM_NAME, cardName.copy().withStyle(Style.EMPTY.withItalic(false)));
@@ -85,7 +85,7 @@ public class SecretPageItem extends Item {
      * 创造物品栏专用：直接生成"已翻开"状态的配方卡（绑定配方 + 配方名 + 附魔光效），
      * 便于在创造栏分辨三张页。游戏内掉落渠道请用 {@link #bindRecipe}——保持"神秘书页"未读外观。
      */
-    public static ItemStack recipeCard(ResourceLocation recipe) {
+    public static ItemStack recipeCard(Identifier recipe) {
         ItemStack stack = new ItemStack(TwilightMoonshine.SECRET_PAGE.get());
         bindRecipe(stack, recipe);
         applyOpenedLook(stack, recipe);
@@ -93,7 +93,7 @@ public class SecretPageItem extends Item {
     }
 
     /** 绑定配方对应的"配方卡"显示名（lang key）；未知配方返回 null（保持原名"神秘书页"） */
-    private static Component boundRecipeDisplayName(ResourceLocation recipe) {
+    private static Component boundRecipeDisplayName(Identifier recipe) {
         if (RecipeKnowledge.PLANT_EXTRACT.equals(recipe)) {
             return Component.translatable("item.twilightmoonshine.secret_page.recipe.plant_extract");
         }
@@ -107,29 +107,29 @@ public class SecretPageItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) {
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
         if (!(player instanceof ServerPlayer serverPlayer)) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
-        ResourceLocation recipe = getRecipe(stack);
+        Identifier recipe = getRecipe(stack);
         if (recipe == null) {
-            player.displayClientMessage(
-                Component.translatable("item.twilightmoonshine.secret_page.blank"), true);
-            return InteractionResultHolder.fail(stack);
+            player.sendOverlayMessage(
+                Component.translatable("item.twilightmoonshine.secret_page.blank"));
+            return InteractionResult.FAIL;
         }
         // 翻开即成为"配方卡"：按绑定配方改名（去斜体）并附上附魔光效。幂等
         applyOpenedLook(stack, recipe);
         if (RecipeKnowledge.knows(serverPlayer, recipe)) {
             // 重复翻开：同样内容的配方提示（actionbar），不重复触发判据/配方书
             RecipeKnowledge.showRecipeMessage(serverPlayer, recipe);
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
         // 首次翻开：解锁配方（grant 里带出配方材料提示 + 触发配方判据）；页面保留，不消耗
         RecipeKnowledge.grant(serverPlayer, recipe);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 }

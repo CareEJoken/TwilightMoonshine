@@ -37,7 +37,7 @@ import twilightmoonshine.data.RecipeKnowledge;
  *   随后走开；丢出后进入 60 秒冷却，冷却结束时玩家仍发光、仍未获得（未掌握且背包无书页）
  *   则再随机挑一只靠近。已交付（已掌握或背包里有对应书页）则不再吸引。
  */
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class RecipeLearningEvents {
 
     /** 拥抱日顺承：需要的生物数量与判定半径（方块，与拥抱日进度一致） */
@@ -109,7 +109,7 @@ public class RecipeLearningEvents {
         }
         if (nearest != null) {
             Vec3 from = nearest.position().add(0.0, nearest.getEyeHeight(), 0.0);
-            RecipeKnowledge.tossPage(player.serverLevel(), from, player, RecipeKnowledge.GLOW_ESSENCE);
+            RecipeKnowledge.tossPage(player.level(), from, player, RecipeKnowledge.GLOW_ESSENCE);
         }
     }
 
@@ -154,7 +154,7 @@ public class RecipeLearningEvents {
         // 校验当前选中的那只是否仍有效（存活、仍为引诱生物、仍在 16 格内）
         UUID selectedId = LURE_SELECTED.get(uuid);
         Mob selected = selectedId == null ? null
-            : player.serverLevel().getEntity(selectedId) instanceof Mob mob && mob.isAlive() ? mob : null;
+            : player.level().getEntity(selectedId) instanceof Mob mob && mob.isAlive() ? mob : null;
         if (selectedId != null && (selected == null || !isLureMob(selected)
             || selected.distanceToSqr(player) > LURE_RANGE * LURE_RANGE)) {
             clearLureSelection(uuid);
@@ -167,7 +167,7 @@ public class RecipeLearningEvents {
                 LURE_TOSS_COOLDOWN.put(uuid, LURE_TOSS_COOLDOWN_TICKS);
                 clearLureSelection(uuid);
                 Vec3 from = selected.position().add(0.0, selected.getEyeHeight(), 0.0);
-                RecipeKnowledge.tossPage(player.serverLevel(), from, player, RecipeKnowledge.ALLOY);
+                RecipeKnowledge.tossPage(player.level(), from, player, RecipeKnowledge.ALLOY);
                 return;
             }
             // 15 秒内没能靠近到 4 格 → 换一只；否则继续等它靠近

@@ -13,7 +13,7 @@ import twilightmoonshine.TwilightMoonshine;
  * 游戏暂停时冻结。与谜题羊等 TF 战利品的旋转机制完全一致，
  * 避免了挂钟时间（Util.getMillis）在暂停/卡顿时速度对不上的问题。
  */
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID, value = Dist.CLIENT)
 public class ClientGameEvents {
 
     public static int time = 0;

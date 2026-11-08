@@ -1,49 +1,46 @@
 package twilightmoonshine.client.renderer;
-
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import twilightmoonshine.block.MoonRabbitTrophyBlock;
 import twilightmoonshine.block.MoonRabbitTrophyWallBlock;
 import twilightmoonshine.block.entity.MoonRabbitTrophyBlockEntity;
-
-/**
- * 月兔战利品渲染器 — 变换逻辑与暮色森林 TrophyRenderer 一致：
- * 地面版按 ROTATION_16 旋转，墙上版按 FACING 贴墙，GUI 里给 0.35 的仰角。
- */
-public class MoonRabbitTrophyRenderer implements BlockEntityRenderer<MoonRabbitTrophyBlockEntity> {
-
+public class MoonRabbitTrophyRenderer implements BlockEntityRenderer<MoonRabbitTrophyBlockEntity, MoonRabbitTrophyRenderer.State> {
     private final MoonRabbitTrophyModel model;
-
     public MoonRabbitTrophyRenderer(BlockEntityRendererProvider.Context context) {
-        this.model = new MoonRabbitTrophyModel(context.getModelSet().bakeLayer(MoonRabbitTrophyModel.LAYER_LOCATION));
+        model = new MoonRabbitTrophyModel(context.entityModelSet().bakeLayer(MoonRabbitTrophyModel.LAYER_LOCATION));
     }
-
+    public static class State extends BlockEntityRenderState {
+        @Nullable public Direction facing; public float yaw;
+    }
+    @Override public State createRenderState() { return new State(); }
     @Override
-    public void render(MoonRabbitTrophyBlockEntity entity, float partialTicks, PoseStack stack, MultiBufferSource buffer, int light, int overlay) {
-        BlockState blockstate = entity.getBlockState();
-        boolean flag = blockstate.getBlock() instanceof MoonRabbitTrophyWallBlock;
-        Direction direction = flag ? blockstate.getValue(MoonRabbitTrophyWallBlock.FACING) : null;
-        float f1 = 22.5F * (flag ? (2 + direction.get2DDataValue()) * 4 : blockstate.getValue(MoonRabbitTrophyBlock.ROTATION));
-        render(direction, f1, this.model, stack, buffer, light, ItemDisplayContext.NONE);
+    public void extractRenderState(MoonRabbitTrophyBlockEntity entity, State state, float partialTicks, Vec3 camera,
+                                   ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
+        BlockEntityRenderer.super.extractRenderState(entity, state, partialTicks, camera, breaking);
+        var block = entity.getBlockState();
+        state.facing = block.getBlock() instanceof MoonRabbitTrophyWallBlock ? block.getValue(MoonRabbitTrophyWallBlock.FACING) : null;
+        state.yaw = state.facing == null ? 22.5F * block.getValue(MoonRabbitTrophyBlock.ROTATION) : state.facing.getOpposite().toYRot();
     }
-
-    public static void render(@Nullable Direction direction, float y, MoonRabbitTrophyModel model, PoseStack stack, MultiBufferSource buffer, int light, ItemDisplayContext context) {
-        stack.pushPose();
-        if (direction == null) {
-            stack.translate(0.5D, 0.0D, 0.5D);
-        } else {
-            stack.translate(0.5F - direction.getStepX() * 0.249F, 0.25D, 0.5F - direction.getStepZ() * 0.249F);
-        }
-        stack.scale(-1.0F, -1.0F, 1.0F);
-        model.setupRotationsForTrophy(0.0F, y, 0.0F, context == ItemDisplayContext.GUI ? 0.35F : direction != null ? 0.5F : 0.0F);
-        model.renderTrophy(stack, buffer, light, OverlayTexture.NO_OVERLAY, -1, context);
-        stack.popPose();
+    @Override public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        submit(state.facing, state.yaw, model, pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY);
+    }
+    public static void submit(@Nullable Direction direction, float yaw, MoonRabbitTrophyModel model, PoseStack pose,
+                              SubmitNodeCollector collector, int light, int overlay) {
+        pose.pushPose();
+        if (direction == null) pose.translate(0.5F, 0, 0.5F);
+        else pose.translate(0.5F - direction.getStepX() * 0.249F, 0.25F, 0.5F - direction.getStepZ() * 0.249F);
+        pose.scale(-1, -1, 1); pose.scale(1.25F, 1.25F, 1.25F);
+        model.setupRotationsForTrophy(0, yaw, 0, 0);
+        collector.submitModelPart(model.head(), pose, net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(MoonRabbitRenderer.TEXTURE), light, overlay, null, -1, null);
+        pose.popPose();
     }
 }

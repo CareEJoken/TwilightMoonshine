@@ -2,7 +2,6 @@ package twilightmoonshine.entity;
 
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -29,8 +28,8 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.animal.Rabbit;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -111,17 +110,13 @@ public class MoonRabbit extends Rabbit {
         return this.getInflateLevel() > 0 || this.getSneezeTicks() > 0;
     }
 
-    // 体型系数：0 级 1.0 → 4 级 2.0，每级 +25%（L1=1.25、L2=1.5、L3=1.75）。
-    // 服务端返回瞬时值（命中箱立即变化）；客户端返回平滑动画值：
-    // 每 tick 更新 prev/cur，渲染时按当前帧 partialTick 插值，逐帧平滑不跳变。
-    // 1.21.1 原版渲染器会自动应用 getScale()，渲染器 scale() 中只保留基础 2.0 倍。
+    // Age scale controls dimensions; render-state extraction applies smooth inflation separately.
     @Override
-    public float getScale() {
-        float target = 1.0F + 0.25F * this.getInflateLevel();
-        if (!this.level().isClientSide) {
-            return target;
-        }
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+    public float getAgeScale() {
+        return 1.0F + 0.25F * this.getInflateLevel();
+    }
+
+    public float getInflationScale(float partialTick) {
         return Mth.lerp(partialTick, this.prevAnimScale, this.animScale);
     }
 
@@ -137,12 +132,12 @@ public class MoonRabbit extends Rabbit {
     public void tick() {
         super.tick();
         // 客户端平滑膨胀动画：记录上一 tick 值，逐 tick 匀速逼近目标
-        // （约 6 tick 过渡一级），配合 getScale() 的帧插值实现逐帧平滑
-        if (this.level().isClientSide) {
+        // （约 6 tick 过渡一级），配合渲染状态的帧插值实现逐帧平滑
+        if (this.level().isClientSide()) {
             this.prevAnimScale = this.animScale;
             this.animScale = Mth.approach(this.animScale, 1.0F + 0.25F * this.getInflateLevel(), 0.04F);
         }
-        if (!this.level().isClientSide && this.getSneezeTicks() > 0) {
+        if (!this.level().isClientSide() && this.getSneezeTicks() > 0) {
             this.setSneezeTicks(this.getSneezeTicks() - 1);
             if (this.getSneezeTicks() == 0) {
                 this.doSneeze();
@@ -167,14 +162,14 @@ public class MoonRabbit extends Rabbit {
             return acceptTradePotion(serverPlayer, stack, potionBit);
         }
         if (this.isCarrotFood(stack)) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 return InteractionResult.SUCCESS;
             }
             this.showAngryParticles();
             return InteractionResult.SUCCESS;
         }
         if (this.isGrowthFood(stack)) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 return InteractionResult.CONSUME;
             }
             if (this.getInflateLevel() >= MAX_LEVEL || this.getSneezeTicks() > 0) {
@@ -183,7 +178,7 @@ public class MoonRabbit extends Rabbit {
             int oldLevel = this.getInflateLevel();
             int newLevel = Math.min(MAX_LEVEL, oldLevel + 1 + this.random.nextInt(2)); // 每次 +1~2 级
             this.setInflateLevel(newLevel);
-            this.playSound(this.getEatingSound(stack), 1.0F, 1.0F);
+            this.playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 1.0F);
             stack.consume(1, player);
             // 跺跺脚！：喂食让月兔变大即触发（喂到任意新等级）
             if (player instanceof ServerPlayer serverPlayer) {
@@ -241,15 +236,15 @@ public class MoonRabbit extends Rabbit {
     private InteractionResult acceptTradePotion(ServerPlayer player, ItemStack stack, int give) {
         if ((this.potionTradeBits & give) != 0) {
             // 同类已收过：不消耗，提醒一下
-            player.displayClientMessage(
-                Component.translatable("message.twilightmoonshine.potion_trade.duplicate"), true);
+            player.sendOverlayMessage(
+                Component.translatable("message.twilightmoonshine.potion_trade.duplicate"));
             return InteractionResult.SUCCESS;
         }
         Component potionName = stack.getHoverName();
         this.potionTradeBits = (byte) (this.potionTradeBits | give);
         stack.shrink(1);
         // 喝药水用"啜饮"音效（不是吃东西的声音）
-        this.playSound(SoundEvents.GENERIC_DRINK, 1.0F, 1.0F);
+        this.playSound(SoundEvents.GENERIC_DRINK.value(), 1.0F, 1.0F);
         if (this.potionTradeBits == 7) {
             // 集齐三种：兑一杯月光私酿，重新计数
             this.potionTradeBits = 0;
@@ -258,18 +253,18 @@ public class MoonRabbit extends Rabbit {
                 // 用合并消息而不用两条——displayClientMessage(true) 是 actionbar，
                 // 两条连着发只有最后一条看得见
                 this.trophyGiven = true;
-                player.displayClientMessage(
-                    Component.translatable("message.twilightmoonshine.potion_trade.complete_trophy"), true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.twilightmoonshine.potion_trade.complete_trophy"));
                 player.addItem(new ItemStack(TwilightMoonshine.MOONSHINE.get()));
                 player.addItem(new ItemStack(TwilightMoonshine.MOON_RABBIT_TROPHY.get()));
             } else {
-                player.displayClientMessage(
-                    Component.translatable("message.twilightmoonshine.potion_trade.complete"), true);
+                player.sendOverlayMessage(
+                    Component.translatable("message.twilightmoonshine.potion_trade.complete"));
                 player.addItem(new ItemStack(TwilightMoonshine.MOONSHINE.get()));
             }
         } else {
-            player.displayClientMessage(
-                Component.translatable("message.twilightmoonshine.potion_trade.taken", potionName), true);
+            player.sendOverlayMessage(
+                Component.translatable("message.twilightmoonshine.potion_trade.taken", potionName));
         }
         return InteractionResult.SUCCESS;
     }
@@ -338,12 +333,12 @@ public class MoonRabbit extends Rabbit {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putByte("MoonInflateLevel", (byte) this.getInflateLevel());
         tag.putInt("MoonSneezeTicks", this.getSneezeTicks());
         if (this.recipeFeeder != null) {
-            tag.putUUID("MoonRecipeFeeder", this.recipeFeeder);
+            tag.store("MoonRecipeFeeder", net.minecraft.core.UUIDUtil.CODEC, this.recipeFeeder);
         }
         tag.putBoolean("MoonFirstSneeze", this.firstSneezeDone);
         tag.putByte("MoonPotionTrade", this.potionTradeBits);
@@ -351,14 +346,14 @@ public class MoonRabbit extends Rabbit {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.entityData.set(DATA_LEVEL, (byte) Math.max(0, Math.min(MAX_LEVEL, tag.getByte("MoonInflateLevel"))));
-        this.entityData.set(DATA_SNEEZE_TICKS, tag.getInt("MoonSneezeTicks"));
-        this.recipeFeeder = tag.hasUUID("MoonRecipeFeeder") ? tag.getUUID("MoonRecipeFeeder") : null;
-        this.firstSneezeDone = tag.getBoolean("MoonFirstSneeze");
-        this.potionTradeBits = tag.getByte("MoonPotionTrade");
-        this.trophyGiven = tag.getBoolean("MoonTrophyGiven");
+        this.entityData.set(DATA_LEVEL, (byte) Math.max(0, Math.min(MAX_LEVEL, tag.getByteOr("MoonInflateLevel", (byte) 0))));
+        this.entityData.set(DATA_SNEEZE_TICKS, tag.getIntOr("MoonSneezeTicks", 0));
+        this.recipeFeeder = tag.read("MoonRecipeFeeder", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        this.firstSneezeDone = tag.getBooleanOr("MoonFirstSneeze", false);
+        this.potionTradeBits = tag.getByteOr("MoonPotionTrade", (byte) 0);
+        this.trophyGiven = tag.getBooleanOr("MoonTrophyGiven", false);
     }
 
     @Override

@@ -4,7 +4,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -45,21 +45,21 @@ public final class SchematicReader {
 
     public static Schematic read(InputStream input) throws IOException {
         CompoundTag tag = NbtIo.readCompressed(input, NbtAccounter.unlimitedHeap());
-        int version = tag.getInt("Version");
+        int version = tag.getIntOr("Version", 0);
 
-        short width  = tag.getShort("Width");
-        short height = tag.getShort("Height");
-        short length = tag.getShort("Length");
+        short width  = tag.getShortOr("Width", (short) 0);
+        short height = tag.getShortOr("Height", (short) 0);
+        short length = tag.getShortOr("Length", (short) 0);
 
-        int[] offset = tag.contains("Offset") ? tag.getIntArray("Offset") : new int[]{0, 0, 0};
+        int[] offset = tag.contains("Offset") ? tag.getIntArray("Offset").orElse(new int[]{0, 0, 0}) : new int[]{0, 0, 0};
 
         // --- palette ---
-        CompoundTag paletteTag = tag.getCompound("Palette");
-        int paletteMax = tag.getInt("PaletteMax");
+        CompoundTag paletteTag = tag.getCompoundOrEmpty("Palette");
+        int paletteMax = tag.getIntOr("PaletteMax", 0);
         BlockState[] palette = buildPalette(paletteTag, paletteMax);
 
         // --- block data: varint-encoded, YZX order ---
-        byte[] raw = tag.getByteArray("BlockData");
+        byte[] raw = tag.getByteArray("BlockData").orElse(new byte[0]);
         int blockCount = width * height * length;
         BlockState[] blocks = new BlockState[blockCount];
         ByteBuffer buf = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
@@ -110,8 +110,8 @@ public final class SchematicReader {
         BlockState[] palette = new BlockState[paletteMax];
 
         int unrecognized = 0;
-        for (String key : paletteTag.getAllKeys()) {
-            int index = paletteTag.getInt(key);
+        for (String key : paletteTag.keySet()) {
+            int index = paletteTag.getIntOr(key, 0);
             palette[index] = parseBlockState(key);
             if (palette[index].isAir() && !key.contains("air") && !key.contains("Air")) {
                 unrecognized++;
@@ -143,8 +143,8 @@ public final class SchematicReader {
         int bracket = raw.indexOf('[');
         String blockId = bracket < 0 ? raw : raw.substring(0, bracket);
 
-        ResourceLocation rl = ResourceLocation.parse(blockId);
-        Block block = BuiltInRegistries.BLOCK.get(rl);
+        Identifier rl = Identifier.parse(blockId);
+        Block block = BuiltInRegistries.BLOCK.getValue(rl);
 
         if (block == null) {
             return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();

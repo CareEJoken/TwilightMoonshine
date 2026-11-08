@@ -4,10 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -22,19 +22,19 @@ public class RecipeLearnedTrigger extends SimpleCriterionTrigger<RecipeLearnedTr
         return TriggerInstance.CODEC;
     }
 
-    public void trigger(ServerPlayer player, ResourceLocation recipe) {
+    public void trigger(ServerPlayer player, Identifier recipe) {
         this.trigger(player, instance -> instance.matches(recipe));
     }
 
-    public record TriggerInstance(Optional<ContextAwarePredicate> player, List<ResourceLocation> recipes)
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, List<Identifier> recipes)
         implements SimpleCriterionTrigger.SimpleInstance {
 
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
-            ResourceLocation.CODEC.listOf().fieldOf("recipes").forGetter(TriggerInstance::recipes)
+            Identifier.CODEC.listOf().fieldOf("recipes").forGetter(TriggerInstance::recipes)
         ).apply(instance, TriggerInstance::new));
 
-        public boolean matches(ResourceLocation granted) {
+        public boolean matches(Identifier granted) {
             return this.recipes.contains(granted);
         }
     }

@@ -2,7 +2,7 @@ package twilightmoonshine.event;
 
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,19 +17,19 @@ import twilightmoonshine.TwilightMoonshine;
  * 暮色岗哨守卫：暮色八位 Boss 中的任意一只获得发光效果时，
  * 向 16 格内最近的玩家触发 boss_glowing 判据（分段进度，每只 Boss 一段）。
  */
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class BossGlowEvents {
 
     /** 岗哨守卫要覆盖的八位暮色 Boss 实体注册名 */
-    private static final Set<ResourceLocation> TWILIGHT_BOSSES = Set.of(
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "naga"),
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "lich"),
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "minotaur"),
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "hydra"),
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "yeti"),
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "snow_queen"),
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "knight_phantom"),
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "ur_ghast"));
+    private static final Set<Identifier> TWILIGHT_BOSSES = Set.of(
+        Identifier.fromNamespaceAndPath("twilightforest", "naga"),
+        Identifier.fromNamespaceAndPath("twilightforest", "lich"),
+        Identifier.fromNamespaceAndPath("twilightforest", "minotaur"),
+        Identifier.fromNamespaceAndPath("twilightforest", "hydra"),
+        Identifier.fromNamespaceAndPath("twilightforest", "yeti"),
+        Identifier.fromNamespaceAndPath("twilightforest", "snow_queen"),
+        Identifier.fromNamespaceAndPath("twilightforest", "knight_phantom"),
+        Identifier.fromNamespaceAndPath("twilightforest", "ur_ghast"));
 
     /** 判据授予的检索半径（方块） */
     private static final double GIVE_RANGE = 16.0;
@@ -39,7 +39,7 @@ public class BossGlowEvents {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof Mob mob)) return;
         if (!event.getEffectInstance().getEffect().is(MobEffects.GLOWING)) return;
-        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         if (key == null || !TWILIGHT_BOSSES.contains(key)) return;
 
         // 最近的玩家（未旁观、同维度、16 格内）作为该段的进度完成者

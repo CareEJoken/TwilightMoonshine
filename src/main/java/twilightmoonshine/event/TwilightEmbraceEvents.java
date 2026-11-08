@@ -2,7 +2,7 @@ package twilightmoonshine.event;
 
 import java.util.EnumSet;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -29,7 +29,7 @@ import twilightmoonshine.TwilightMoonshine;
  *   敌对生物开始正常反击、动物不再跟随（标记记录在生物 NBT，随存档保存）
  * 只作用于 twilightforest 命名空间的生物，不影响原版生物。
  */
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class TwilightEmbraceEvents {
 
     /** 效果作用半径（方块） */
@@ -121,13 +121,13 @@ public class TwilightEmbraceEvents {
 
     /** 实体类型是否来自 twilightforest 命名空间（包内可见，供 EmbraceAdvancementEvents 复用） */
     static boolean isTwilightMob(Entity entity) {
-        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         return key != null && key.getNamespace().equals("twilightforest");
     }
 
     /** 该生物是否已被带效果的玩家攻击过（破中立，不再被安抚/跟随） */
     private static boolean isAggroed(Mob mob) {
-        return ((IEntityExtension) mob).getPersistentData().getBoolean(AGGROED_KEY);
+        return ((IEntityExtension) mob).getPersistentData().getBooleanOr(AGGROED_KEY, false);
     }
 
     /** 最近的拥有暮色之拥效果的玩家（旁观模式不算） */

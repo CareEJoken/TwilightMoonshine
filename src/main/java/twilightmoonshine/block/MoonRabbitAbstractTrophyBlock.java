@@ -7,7 +7,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Equipable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +24,7 @@ import twilightmoonshine.block.entity.MoonRabbitTrophyBlockEntity;
  * 月兔战利品基类 — 与暮色森林的 AbstractTrophyBlock 同款行为：
  * 点击 / 通电时播放月兔叫声并冒出月亮蓝粒子，可以戴在头上。
  */
-public abstract class MoonRabbitAbstractTrophyBlock extends BaseEntityBlock implements Equipable {
+public abstract class MoonRabbitAbstractTrophyBlock extends BaseEntityBlock {
 
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
@@ -35,7 +34,7 @@ public abstract class MoonRabbitAbstractTrophyBlock extends BaseEntityBlock impl
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation orientation, boolean isMoving) {
         if (!level.isClientSide()) {
             boolean flag = level.hasNeighborSignal(pos);
             if (flag != state.getValue(POWERED)) {
@@ -53,7 +52,7 @@ public abstract class MoonRabbitAbstractTrophyBlock extends BaseEntityBlock impl
         if (level.isClientSide()) {
             this.createParticle(level, pos);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -90,8 +89,4 @@ public abstract class MoonRabbitAbstractTrophyBlock extends BaseEntityBlock impl
         }
     }
 
-    @Override
-    public EquipmentSlot getEquipmentSlot() {
-        return EquipmentSlot.HEAD;
-    }
 }

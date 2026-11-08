@@ -2,7 +2,7 @@ package twilightmoonshine.event;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +23,7 @@ import twilightmoonshine.TwilightMoonshine;
  *   且周围 6 格内有正在播放的唱片机（无需暮色之拥）
  * 满足条件即触发对应判据（触发器见 EmbraceProximityTrigger）。
  */
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class EmbraceAdvancementEvents {
 
     /** 拥抱日：需要的生物数量和判定半径（方块） */
@@ -34,12 +34,12 @@ public class EmbraceAdvancementEvents {
     /** 唱片机：判定半径（方块） */
     private static final double JUKEBOX_RANGE = 6.0;
 
-    private static final ResourceLocation SLIME_BEETLE =
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "slime_beetle");
-    private static final ResourceLocation FIRE_BEETLE =
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "fire_beetle");
-    private static final ResourceLocation PINCH_BEETLE =
-        ResourceLocation.fromNamespaceAndPath("twilightforest", "pinch_beetle");
+    private static final Identifier SLIME_BEETLE =
+        Identifier.fromNamespaceAndPath("twilightforest", "slime_beetle");
+    private static final Identifier FIRE_BEETLE =
+        Identifier.fromNamespaceAndPath("twilightforest", "fire_beetle");
+    private static final Identifier PINCH_BEETLE =
+        Identifier.fromNamespaceAndPath("twilightforest", "pinch_beetle");
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -67,7 +67,7 @@ public class EmbraceAdvancementEvents {
         boolean slime = false, fire = false, pinch = false;
         for (Entity entity : player.level().getEntities(player, box,
             e -> e.isAlive() && TwilightEmbraceEvents.isTwilightMob(e))) {
-            ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
             if (key == null) continue;
             if (key.equals(SLIME_BEETLE)) {
                 slime = true;

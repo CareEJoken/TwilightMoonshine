@@ -1,5 +1,14 @@
 # The Twilight Moonshine Changelog
 
+## 1.0.1 - Minecraft 26.1.2 (NeoForge)
+
+- Ported to Minecraft 26.1.2, NeoForge 26.1.2.112 and the official Twilight Forest 4.9.3850 release.
+- Migrated entity persistence, registries, recipes, network payloads, rendering, item models, potion tints and client light/sky hooks to the current APIs.
+- Preserved expanded mushroom tower room decorations, lighting, chests, bridge lamps and doorway alignment.
+- Retained moon rabbit feeding, potion trades, trophies, moonshine effects, secret recipes, moon stone blocks, quest islands and the sunset beetle band.
+- Kept the Minecraft 1.21.1 edition on its own `1.21.1` branch.
+- Requires Java 25. This jar is for NeoForge / Minecraft 26.1.2 only, not 1.21.1 or Fabric.
+
 ## 1.0.0
 
 Initial release. Requires Minecraft 1.21.1, NeoForge 21.1.x, and Twilight Forest 4.8+.

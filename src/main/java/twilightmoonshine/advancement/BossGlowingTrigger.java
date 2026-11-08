@@ -3,10 +3,10 @@ package twilightmoonshine.advancement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -22,18 +22,18 @@ public class BossGlowingTrigger extends SimpleCriterionTrigger<BossGlowingTrigge
         return TriggerInstance.CODEC;
     }
 
-    public void trigger(ServerPlayer player, ResourceLocation boss) {
+    public void trigger(ServerPlayer player, Identifier boss) {
         this.trigger(player, instance -> instance.matches(boss));
     }
 
-    public record TriggerInstance(Optional<ContextAwarePredicate> player, ResourceLocation boss)
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, Identifier boss)
         implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
-            ResourceLocation.CODEC.fieldOf("boss").forGetter(TriggerInstance::boss)
+            Identifier.CODEC.fieldOf("boss").forGetter(TriggerInstance::boss)
         ).apply(instance, TriggerInstance::new));
 
-        public boolean matches(ResourceLocation granted) {
+        public boolean matches(Identifier granted) {
             return this.boss.equals(granted);
         }
     }

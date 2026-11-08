@@ -2,7 +2,7 @@ package twilightmoonshine.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -11,10 +11,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.item.ItemDisplayContext;
 import twilightmoonshine.TwilightMoonshine;
 
@@ -23,28 +23,22 @@ import twilightmoonshine.TwilightMoonshine;
  * 几何数据与 MoonRabbitModel 的头部完全一致，只是把所有部件挂到 head 下，
  * 并整体上移到原点（仿 TF createJappaTrophy 的做法），方便战利品渲染定位。
  */
-public class MoonRabbitTrophyModel extends HierarchicalModel<Rabbit> {
+public class MoonRabbitTrophyModel extends Model<Void> {
 
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
-        ResourceLocation.fromNamespaceAndPath(TwilightMoonshine.MODID, "moon_rabbit_trophy"), "main");
+        Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, "moon_rabbit_trophy"), "main");
 
     private final ModelPart root;
     private final ModelPart head;
 
     public MoonRabbitTrophyModel(ModelPart root) {
+        super(root, net.minecraft.client.renderer.rendertype.RenderTypes::entityCutout);
         this.root = root;
         this.head = root.getChild("head");
     }
 
-    @Override
-    public ModelPart root() {
-        return this.root;
-    }
+    public ModelPart head() { return this.head; }
 
-    @Override
-    public void setupAnim(Rabbit entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        // 战利品不需要动画
-    }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
@@ -86,12 +80,4 @@ public class MoonRabbitTrophyModel extends HierarchicalModel<Rabbit> {
         this.head.xRot = z * Mth.DEG_TO_RAD;
     }
 
-    public void renderTrophy(PoseStack stack, MultiBufferSource buffer, int light, int overlay, int color, ItemDisplayContext context) {
-        // 模型已按 TF 战利品约定建模（z 相对原点对称、头底贴 y=0），
-        // 定位全部由 TrophyRenderer/ISTER 的通用变换链完成，这里只做缩放。
-        // 若需微调物品形态，可仿 TF 谜题羊按 context 加小位移（如 context != NONE 时 translate z +0.5）。
-        stack.scale(1.25F, 1.25F, 1.25F);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(MoonRabbitRenderer.TEXTURE));
-        this.head.render(stack, consumer, light, overlay, color);
-    }
 }

@@ -1,0 +1,40 @@
+{
+  "model": {
+    "base_model": {
+      "type": "minecraft:select",
+      "fallback": {
+        "model": {
+          "type": "twilightmoonshine:moon_rabbit_trophy",
+          "gui": false
+        },
+        "type": "minecraft:special",
+        "base": "twilightmoonshine:item/moon_rabbit_trophy"
+      },
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "twilightmoonshine:item/moon_rabbit_trophy_back"
+              },
+              {
+                "model": {
+                  "type": "twilightmoonshine:moon_rabbit_trophy",
+                  "gui": true
+                },
+                "type": "minecraft:special",
+                "base": "twilightmoonshine:item/moon_rabbit_trophy"
+              }
+            ]
+          }
+        }
+      ],
+      "property": "minecraft:display_context"
+    },
+    "type": "twilightforest:animated_item_model"
+  },
+  "oversized_in_gui": true
+}

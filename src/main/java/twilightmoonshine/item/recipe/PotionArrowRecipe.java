@@ -3,6 +3,8 @@ package twilightmoonshine.item.recipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,14 +14,21 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import twilightmoonshine.TwilightMoonshine;
 
 /**
@@ -38,7 +47,7 @@ public class PotionArrowRecipe extends CustomRecipe {
     private final boolean copyPotion;
 
     public PotionArrowRecipe(Potion potion, Item result, boolean copyPotion) {
-        super(CraftingBookCategory.MISC);
+        super();
         this.potion = potion;
         this.result = result;
         this.copyPotion = copyPotion;
@@ -67,8 +76,8 @@ public class PotionArrowRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider access) {
-        ItemStack out = getResultItem(access);
+    public ItemStack assemble(CraftingInput input) {
+        ItemStack out = getResultItem();
         if (this.copyPotion) {
             // 药箭直接复制中间药水的 potion_contents（与配方药水一致）
             out.set(DataComponents.POTION_CONTENTS,
@@ -77,8 +86,7 @@ public class PotionArrowRecipe extends CustomRecipe {
         return out;
     }
 
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider access) {
+    public ItemStack getResultItem() {
         ItemStack out = new ItemStack(this.result, 8);
         if (this.copyPotion) {
             out.set(DataComponents.POTION_CONTENTS,
@@ -87,7 +95,6 @@ public class PotionArrowRecipe extends CustomRecipe {
         return out;
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width >= 3 && height >= 3;
     }
@@ -104,11 +111,35 @@ public class PotionArrowRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public PlacementInfo placementInfo() {
+        List<Ingredient> ingredients = new ArrayList<>();
+        Ingredient potionIngredient = DataComponentIngredient.of(DataComponents.POTION_CONTENTS,
+            new PotionContents(BuiltInRegistries.POTION.wrapAsHolder(this.potion)), Items.POTION);
+        for (int i = 0; i < 9; i++) {
+            ingredients.add(i == 4 ? potionIngredient : Ingredient.of(Items.ARROW));
+        }
+        return PlacementInfo.create(ingredients);
+    }
+
+    @Override
+    public List<RecipeDisplay> display() {
+        List<SlotDisplay> slots = new ArrayList<>();
+        var potionStack = PotionContents.createItemStack(Items.POTION, BuiltInRegistries.POTION.wrapAsHolder(this.potion));
+        for (int i = 0; i < 9; i++) {
+            slots.add(i == 4 ? new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(potionStack))
+                : new SlotDisplay.ItemSlotDisplay(Items.ARROW));
+        }
+        return List.of(new ShapedCraftingRecipeDisplay(3, 3, slots,
+            new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(getResultItem())),
+            new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
+    }
+
+    @Override
+    public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return TwilightMoonshine.POTION_ARROW_SERIALIZER.get();
     }
 
-    public static class Serializer implements RecipeSerializer<PotionArrowRecipe> {
+    public static class Serializer {
 
         public static final MapCodec<PotionArrowRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BuiltInRegistries.POTION.byNameCodec().fieldOf("potion").forGetter(o -> o.potion),
@@ -122,14 +153,5 @@ public class PotionArrowRecipe extends CustomRecipe {
             ByteBufCodecs.BOOL, o -> o.copyPotion,
             PotionArrowRecipe::new);
 
-        @Override
-        public MapCodec<PotionArrowRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, PotionArrowRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
     }
 }

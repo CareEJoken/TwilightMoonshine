@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,13 +19,13 @@ import twilightmoonshine.item.recipe.SecretRecipeLogic;
  * /moonshine_secret：查看当前存档三种秘密配方（暮色植物萃取液 / 暮色荧光精华 / 暮色合金粉末）
  * 的三种秘密材料——各自从 5 个候选中按世界种子抽 3 个（权限等级 2），用于调试工作台秘密配方。
  */
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class ExtractCommand {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("moonshine_secret")
-            .requires(source -> source.hasPermission(2))
+            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
             .executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
                 Component message = secretLine(player, "command.twilightmoonshine.secret.plant_extract",
@@ -41,7 +41,7 @@ public class ExtractCommand {
             }));
     }
 
-    private static Component secretLine(ServerPlayer player, String key, List<ResourceLocation> candidates) {
+    private static Component secretLine(ServerPlayer player, String key, List<Identifier> candidates) {
         Component separator = Component.translatable("message.twilightmoonshine.material_separator");
         Component names = SecretRecipeLogic.secretFor(player.level(), candidates).stream()
             .map(ExtractCommand::displayName)
@@ -50,8 +50,8 @@ public class ExtractCommand {
         return Component.translatable(key, names);
     }
 
-    private static Component displayName(ResourceLocation key) {
-        Item item = BuiltInRegistries.ITEM.get(key);
+    private static Component displayName(Identifier key) {
+        Item item = BuiltInRegistries.ITEM.getValue(key);
         return item == null ? Component.literal(key.toString()) : new ItemStack(item).getHoverName();
     }
 }

@@ -1,5 +1,7 @@
 # Gradle
 .gradle/
+.gradle-user/
+.port-cache/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
@@ -20,6 +22,7 @@ Thumbs.db
 *.class
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.jar
 
 # Minecraft
 run/

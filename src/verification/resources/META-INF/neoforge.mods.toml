@@ -1,0 +1,7 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+[[mods]]
+modId = "twilightmoonshine_verification"
+version = "1.0"
+displayName = "Moonshine Integration Checks (not for distribution)"

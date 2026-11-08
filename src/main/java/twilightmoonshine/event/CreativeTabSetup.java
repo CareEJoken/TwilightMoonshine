@@ -14,7 +14,7 @@ import twilightmoonshine.TwilightMoonshine;
 import twilightmoonshine.data.RecipeKnowledge;
 import twilightmoonshine.item.SecretPageItem;
 
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class CreativeTabSetup {
 
     @SubscribeEvent

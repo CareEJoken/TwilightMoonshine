@@ -42,7 +42,7 @@ public class MoonRabbitTrophyBlock extends MoonRabbitAbstractTrophyBlock {
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter getter, BlockPos pos) {
+    protected VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
 

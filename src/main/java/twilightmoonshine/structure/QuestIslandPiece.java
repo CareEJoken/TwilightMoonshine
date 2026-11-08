@@ -3,7 +3,7 @@ package twilightmoonshine.structure;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -25,8 +25,8 @@ import twilightmoonshine.TwilightMoonshine;
 
 public class QuestIslandPiece extends StructurePiece {
 
-    private static final ResourceLocation TEMPLATE_LOC =
-            ResourceLocation.fromNamespaceAndPath("twilightforest", "quest_island/quest_island");
+    private static final Identifier TEMPLATE_LOC =
+            Identifier.fromNamespaceAndPath("twilightforest", "quest_island/quest_island");
 
     private final int centerX;
     private final int centerZ;
@@ -42,9 +42,9 @@ public class QuestIslandPiece extends StructurePiece {
 
     public QuestIslandPiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(TwilightMoonshine.QUEST_ISLAND_PIECE.value(), tag);
-        this.centerX = tag.getInt("CX");
-        this.centerZ = tag.getInt("CZ");
-        this.structureY = tag.getInt("SY");
+        this.centerX = tag.getIntOr("CX", 0);
+        this.centerZ = tag.getIntOr("CZ", 0);
+        this.structureY = tag.getIntOr("SY", 0);
     }
 
     @Override
@@ -175,7 +175,7 @@ public class QuestIslandPiece extends StructurePiece {
                     for (Direction dir : Direction.values()) {
                         nPos.setWithOffset(mpos, dir);
                         BlockState nState = level.getBlockState(nPos);
-                        corrected = corrected.updateShape(dir, nState, level, mpos, nPos);
+                        corrected = corrected.updateShape(level, level, mpos, dir, nPos, nState, random);
                     }
 
                     if (corrected != state) {

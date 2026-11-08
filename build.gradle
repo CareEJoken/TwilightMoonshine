@@ -1,52 +1,58 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version "${mdg_version}"
+    id 'net.neoforged.moddev' version '2.0.141'
 }
 
-group = project.group_name
+group = 'twilightmoonshine'
 version = project.mod_version
+base.archivesName = "twilightmoonshine-${project.minecraft_version}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+def verify = providers.gradleProperty('verify').isPresent()
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+if (verify) {
+    sourceSets.create('verification') {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+    configurations.verificationImplementation.extendsFrom configurations.implementation
+}
+
+repositories {
+    maven {
+        url 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
     }
 }
 
 neoForge {
     version = project.neo_version
-
-    parchment {
-        minecraftVersion = '1.21.1'
-        mappingsVersion = '2024.11.17'
-    }
-
     runs {
-        client {
-            client()
-            // 将 TF universal jar 加入运行时，以便 dev 环境测试
-            jvmArgument '-Dtwilight.devenv=true'
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods {
+        twilightmoonshine { sourceSet sourceSets.main }
+        if (verify) {
+            twilightmoonshine_verification { sourceSet sourceSets.verification }
         }
     }
-
-    mods {
-        twilightmoonshine {
-            sourceSet(sourceSets.main)
-        }
+    if (verify) {
+        addModdingDependenciesTo sourceSets.verification
+        runs.server.gameDirectory = file('build/verification-run')
+        runs.client.gameDirectory = file('build/verification-client')
     }
 }
 
 dependencies {
-    // TF slim jar 用于编译（包含所有 TF 类，但不含 shaded beanification）
-    compileOnly files('../twilightforest/build/libs/twilightforest-1.21.1-4.8-slim.jar')
-    // 运行时加载 TF universal jar（含 shaded beanification）
-    runtimeOnly files('../twilightforest/build/libs/twilightforest-1.21.1-4.8-universal.jar')
+    implementation "curse.maven:the-twilight-forest-227639:${project.twilightforest_file_id}"
 }
 
-// 将 LICENSE 打包进 jar（mods.toml 声明 MIT，jar 内应带许可证文件，CF 惯例）
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '1000'])
+}
+
 jar {
-    from rootProject.file('LICENSE')
-    // mods.toml 的 ${file.jarVersion} 占位符从 jar manifest 读取；缺失时游戏内显示 "0.0NONE"
-    manifest {
-        attributes 'Implementation-Version': project.version
-    }
+    from file('LICENSE')
+    manifest { attributes 'Implementation-Version': project.version }
 }

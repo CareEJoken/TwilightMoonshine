@@ -4,7 +4,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import twilightmoonshine.TwilightMoonshine;
@@ -15,7 +15,7 @@ import twilightmoonshine.TwilightMoonshine;
 public record MoonlightSyncPayload(boolean active) implements CustomPacketPayload {
 
     public static final Type<MoonlightSyncPayload> TYPE = new Type<>(
-        ResourceLocation.fromNamespaceAndPath(TwilightMoonshine.MODID, "moonlight_sync"));
+        Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, "moonlight_sync"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, MoonlightSyncPayload> STREAM_CODEC =
         StreamCodec.composite(ByteBufCodecs.BOOL, MoonlightSyncPayload::active, MoonlightSyncPayload::new);

@@ -1,13 +1,13 @@
 package twilightmoonshine.event;
 
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import twilightmoonshine.TwilightMoonshine;
 
-@EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = TwilightMoonshine.MODID)
 public class EntitySetup {
 
     @SubscribeEvent

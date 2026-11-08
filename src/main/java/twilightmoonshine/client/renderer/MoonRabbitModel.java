@@ -1,6 +1,7 @@
 package twilightmoonshine.client.renderer;
 
-import net.minecraft.client.model.RabbitModel;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.entity.state.RabbitRenderState;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -9,17 +10,35 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import twilightmoonshine.TwilightMoonshine;
 
-public class MoonRabbitModel extends RabbitModel<Rabbit> {
+public class MoonRabbitModel extends EntityModel<RabbitRenderState> {
 
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
-        ResourceLocation.fromNamespaceAndPath(TwilightMoonshine.MODID, "moon_rabbit"), "main");
+        Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, "moon_rabbit"), "main");
 
     public MoonRabbitModel(ModelPart root) {
         super(root);
+    }
+
+    @Override
+    public void setupAnim(RabbitRenderState state) {
+        super.setupAnim(state);
+        float jump = (float) Math.sin(state.jumpCompletion * Math.PI);
+        for (String name : new String[]{"head", "left_ear", "right_ear", "nose"}) {
+            this.root.getChild(name).xRot = state.xRot * (float) Math.PI / 180.0F;
+            this.root.getChild(name).yRot = state.yRot * (float) Math.PI / 180.0F;
+        }
+        for (String name : new String[]{"left_haunch", "right_haunch"}) {
+            this.root.getChild(name).xRot = (jump * 50.0F - 21.0F) * (float) Math.PI / 180.0F;
+        }
+        for (String name : new String[]{"left_front_leg", "right_front_leg"}) {
+            this.root.getChild(name).xRot = (jump * -40.0F - 11.0F) * (float) Math.PI / 180.0F;
+        }
+        this.root.getChild("left_hind_foot").xRot = jump * 50.0F * (float) Math.PI / 180.0F;
+        this.root.getChild("right_hind_foot").xRot = jump * 50.0F * (float) Math.PI / 180.0F;
     }
 
     public static LayerDefinition createBodyLayer() {
