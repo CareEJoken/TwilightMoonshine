@@ -6,9 +6,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -75,7 +77,11 @@ public final class MushroomTowerDecor {
 	private static final int STYLE_GROVE = 1;
 	private static final int STYLE_PILLAR = 2;
 	private static final int STYLE_BARE = 3;
-	private static final int STYLES = 4;
+	private static final int STYLE_LIBRARY = 4;
+	private static final int STYLE_ALCHEMY = 5;
+	private static final int STYLE_STORAGE = 6;
+	private static final int STYLE_SHRINE = 7;
+	private static final int STYLES = 8;
 
 	/** 四面墙在局部坐标系里的单位方向：0=+x，1=-x，2=+z，3=-z。 */
 	private static final int[][] WALLS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
@@ -93,7 +99,11 @@ public final class MushroomTowerDecor {
 	 *   <li>{@link #STYLE_DINING} 餐桌：菌柄腿 + 红蘑菇块桌面 + 桌顶小蘑菇灯，配两把菌柄凳；</li>
 	 *   <li>{@link #STYLE_GROVE} 蘑菇丛：中间一棵红伞巨菇、两边各一棵棕伞巨菇；</li>
 	 *   <li>{@link #STYLE_PILLAR} 中央光柱：房间正中一根发光蘑菇柱（摆刷怪笼那层会退化成餐桌）；</li>
-	 *   <li>{@link #STYLE_BARE} 空房：只留对角两盏萤火虫罐 + 正中一盏（和墙边的灯柱）。</li>
+	 *   <li>{@link #STYLE_BARE} 空房：只留轻量灯光，不摆家具；</li>
+	 *   <li>{@link #STYLE_LIBRARY} 书墙：书架 + 讲台；</li>
+	 *   <li>{@link #STYLE_ALCHEMY} 炼药角：酿造台 + 炼药釜 + 工作台；</li>
+	 *   <li>{@link #STYLE_STORAGE} 仓储角：木桶成组堆放；</li>
+	 *   <li>{@link #STYLE_SHRINE} 菌菇祭坛：中心立柱 + 小型供台。</li>
 	 * </ul>
 	 */
 	public static void decorateTower(StructurePiece piece, WorldGenLevel world, BoundingBox sbb) {
@@ -121,28 +131,48 @@ public final class MushroomTowerDecor {
 			// 中央光柱和刷怪笼抢房间正中，中间层退化成餐桌
 			if (style == STYLE_PILLAR && i == floors / 2) style = STYLE_DINING;
 
-			BlockState jar = TFBlocks.FIREFLY_JAR.value().defaultBlockState();
+			// 主照明：四角（或稀疏版）+ 随机光源类型
+			BlockState ceilingLight = switch (rand.nextInt(3)) {
+				case 2 -> Blocks.SHROOMLIGHT.defaultBlockState();
+				case 1 -> TFBlocks.HUGE_MUSHGLOOM.value().defaultBlockState();
+				default -> TFBlocks.FIREFLY_JAR.value().defaultBlockState();
+			};
 			if (style == STYLE_BARE) {
-				// 空房：只留对角两盏 + 正中一盏
 				int d = rand.nextBoolean() ? k : -k;
-				access.twilightmoonshine$placeBlock(world, jar, c + d, floor + 3, c + d, sbb);
-				access.twilightmoonshine$placeBlock(world, jar, c - d, floor + 3, c - d, sbb);
-				access.twilightmoonshine$placeBlock(world, jar, c, floor + 3, c, sbb);
+				access.twilightmoonshine$placeBlock(world, ceilingLight, c + d, floor + 3, c + d, sbb);
+				access.twilightmoonshine$placeBlock(world, ceilingLight, c - d, floor + 3, c - d, sbb);
+				access.twilightmoonshine$placeBlock(world, ceilingLight, c, floor + 3, c, sbb);
 			} else {
-				// 天花四角：萤火虫罐（挂在上层楼板底下），房间的主照明
 				for (int sx = -1; sx <= 1; sx += 2) {
 					for (int sz = -1; sz <= 1; sz += 2) {
-						access.twilightmoonshine$placeBlock(world, jar, c + sx * k, floor + 3, c + sz * k, sbb);
+						access.twilightmoonshine$placeBlock(world, ceilingLight, c + sx * k, floor + 3, c + sz * k, sbb);
 					}
+				}
+				if (rand.nextFloat() < 0.2F) {
+					access.twilightmoonshine$placeBlock(world, ceilingLight, c, floor + 3, c, sbb);
 				}
 			}
 
-			// 墙边蘑菇灯柱：菌柄 + 发光蘑菇伞（每层换一面墙），氛围光
+			// 墙边氛围灯：同一位置三种形态里随机一种
 			int[] lampWall = WALLS[lampSide];
-			access.twilightmoonshine$placeBlock(world, TFBlocks.HUGE_MUSHGLOOM_STEM.value().defaultBlockState(), c + lampWall[0] * k, floor + 1, c + lampWall[1] * k, sbb);
-			access.twilightmoonshine$placeBlock(world, TFBlocks.HUGE_MUSHGLOOM.value().defaultBlockState(), c + lampWall[0] * k, floor + 2, c + lampWall[1] * k, sbb);
+			int lx = c + lampWall[0] * k;
+			int lz = c + lampWall[1] * k;
+			switch (rand.nextInt(3)) {
+				case 2 -> {
+					access.twilightmoonshine$placeBlock(world, Blocks.OAK_FENCE.defaultBlockState(), lx, floor + 1, lz, sbb);
+					access.twilightmoonshine$placeBlock(world, Blocks.SHROOMLIGHT.defaultBlockState(), lx, floor + 2, lz, sbb);
+				}
+				case 1 -> {
+					access.twilightmoonshine$placeBlock(world, TFBlocks.HUGE_MUSHGLOOM_STEM.value().defaultBlockState(), lx, floor + 1, lz, sbb);
+					access.twilightmoonshine$placeBlock(world, TFBlocks.FIREFLY_JAR.value().defaultBlockState(), lx, floor + 2, lz, sbb);
+				}
+				default -> {
+					access.twilightmoonshine$placeBlock(world, TFBlocks.HUGE_MUSHGLOOM_STEM.value().defaultBlockState(), lx, floor + 1, lz, sbb);
+					access.twilightmoonshine$placeBlock(world, TFBlocks.HUGE_MUSHGLOOM.value().defaultBlockState(), lx, floor + 2, lz, sbb);
+				}
+			}
 
-			if (style == STYLE_DINING || style == STYLE_GROVE) {
+			if (style == STYLE_DINING || style == STYLE_GROVE || style == STYLE_LIBRARY || style == STYLE_ALCHEMY || style == STYLE_STORAGE) {
 				int[] wall = WALLS[decorSide(lampSide, k, rand)];
 				int ax = c + wall[0] * k; // 家具贴墙的点
 				int az = c + wall[1] * k;
@@ -156,7 +186,7 @@ public final class MushroomTowerDecor {
 					access.twilightmoonshine$placeBlock(world, TFBlocks.MUSHGLOOM.value().defaultBlockState(), ax, floor + 3, az, sbb);
 					access.twilightmoonshine$placeBlock(world, Blocks.MUSHROOM_STEM.defaultBlockState(), ax + px, floor + 1, az + pz, sbb);
 					access.twilightmoonshine$placeBlock(world, Blocks.MUSHROOM_STEM.defaultBlockState(), ax - px, floor + 1, az - pz, sbb);
-				} else {
+				} else if (style == STYLE_GROVE) {
 					// 蘑菇丛：中间一棵红伞巨菇、两边各一棵棕伞巨菇
 					access.twilightmoonshine$placeBlock(world, Blocks.MUSHROOM_STEM.defaultBlockState(), ax, floor + 1, az, sbb);
 					access.twilightmoonshine$placeBlock(world, Blocks.RED_MUSHROOM_BLOCK.defaultBlockState(), ax, floor + 2, az, sbb);
@@ -164,11 +194,43 @@ public final class MushroomTowerDecor {
 					access.twilightmoonshine$placeBlock(world, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState(), ax + px, floor + 2, az + pz, sbb);
 					access.twilightmoonshine$placeBlock(world, Blocks.MUSHROOM_STEM.defaultBlockState(), ax - px, floor + 1, az - pz, sbb);
 					access.twilightmoonshine$placeBlock(world, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState(), ax - px, floor + 2, az - pz, sbb);
+				} else if (style == STYLE_LIBRARY) {
+					Direction inward = inwardFacing(wall);
+					for (int t = -1; t <= 1; t++) {
+						access.twilightmoonshine$placeBlock(world, Blocks.BOOKSHELF.defaultBlockState(), ax + px * t, floor + 1, az + pz * t, sbb);
+						if (size >= 11 || t == 0) {
+							access.twilightmoonshine$placeBlock(world, Blocks.BOOKSHELF.defaultBlockState(), ax + px * t, floor + 2, az + pz * t, sbb);
+						}
+					}
+					access.twilightmoonshine$placeBlock(world, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, inward), ax - wall[0], floor + 1, az - wall[1], sbb);
+				} else if (style == STYLE_ALCHEMY) {
+					access.twilightmoonshine$placeBlock(world, Blocks.BREWING_STAND.defaultBlockState(), ax, floor + 1, az, sbb);
+					access.twilightmoonshine$placeBlock(world, Blocks.CAULDRON.defaultBlockState(), ax + px, floor + 1, az + pz, sbb);
+					access.twilightmoonshine$placeBlock(world, Blocks.CRAFTING_TABLE.defaultBlockState(), ax - px, floor + 1, az - pz, sbb);
+					access.twilightmoonshine$placeBlock(world, TFBlocks.FIREFLY_JAR.value().defaultBlockState(), ax, floor + 3, az, sbb);
+				} else { // STYLE_STORAGE
+					Direction inward = inwardFacing(wall);
+					access.twilightmoonshine$placeBlock(world, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, inward), ax, floor + 1, az, sbb);
+					access.twilightmoonshine$placeBlock(world, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, inward), ax + px, floor + 1, az + pz, sbb);
+					access.twilightmoonshine$placeBlock(world, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, inward), ax - px, floor + 1, az - pz, sbb);
+					if (size >= 11) {
+						access.twilightmoonshine$placeBlock(world, Blocks.MUSHROOM_STEM.defaultBlockState(), ax, floor + 2, az, sbb);
+					}
 				}
 			} else if (style == STYLE_PILLAR) {
 				// 中央光柱
 				access.twilightmoonshine$placeBlock(world, TFBlocks.HUGE_MUSHGLOOM_STEM.value().defaultBlockState(), c, floor + 1, c, sbb);
 				access.twilightmoonshine$placeBlock(world, TFBlocks.HUGE_MUSHGLOOM.value().defaultBlockState(), c, floor + 2, c, sbb);
+			} else if (style == STYLE_SHRINE) {
+				// 菌菇祭坛：中心立柱 + 四向供台
+				access.twilightmoonshine$placeBlock(world, Blocks.MUSHROOM_STEM.defaultBlockState(), c, floor + 1, c, sbb);
+				access.twilightmoonshine$placeBlock(world, Blocks.RED_MUSHROOM_BLOCK.defaultBlockState(), c, floor + 2, c, sbb);
+				access.twilightmoonshine$placeBlock(world, TFBlocks.MUSHGLOOM.value().defaultBlockState(), c, floor + 3, c, sbb);
+				int r = Math.max(1, k - 1);
+				access.twilightmoonshine$placeBlock(world, Blocks.POTTED_RED_MUSHROOM.defaultBlockState(), c + r, floor + 1, c, sbb);
+				access.twilightmoonshine$placeBlock(world, Blocks.POTTED_BROWN_MUSHROOM.defaultBlockState(), c - r, floor + 1, c, sbb);
+				access.twilightmoonshine$placeBlock(world, Blocks.POTTED_BROWN_MUSHROOM.defaultBlockState(), c, floor + 1, c + r, sbb);
+				access.twilightmoonshine$placeBlock(world, Blocks.POTTED_RED_MUSHROOM.defaultBlockState(), c, floor + 1, c - r, sbb);
 			}
 			// STYLE_BARE 不放家具
 
@@ -183,12 +245,23 @@ public final class MushroomTowerDecor {
 				spawner(access, world, sbb, box, c, floor + 2, c, spider);
 			}
 
-			// 战利品箱：贴墙、面朝房间中央；每层 0~2 个
-			if (rand.nextFloat() < 0.5F) {
-				chest(access, world, sbb, box, c + k, floor + 1, c + k, Direction.WEST);
+			// 战利品箱：改成四角随机抽位，避免每层固定在同一对角
+			int[][] chestOffsets = {{k, k}, {-k, -k}, {k, -k}, {-k, k}};
+			for (int p = 0; p < chestOffsets.length; p++) {
+				int q = p + rand.nextInt(chestOffsets.length - p);
+				int[] tmp = chestOffsets[p];
+				chestOffsets[p] = chestOffsets[q];
+				chestOffsets[q] = tmp;
 			}
-			if (size >= 11 && rand.nextFloat() < 0.35F) {
-				chest(access, world, sbb, box, c - k, floor + 1, c - k, Direction.EAST);
+
+			int chestCount = rand.nextInt(size >= 11 ? 3 : 2); // 小塔 0~1，大塔 0~2
+			if (size >= 11 && rand.nextFloat() < 0.2F) chestCount++; // 偶发三箱层
+			if (style == STYLE_BARE && chestCount > 0) chestCount--; // 空房少一点道具感
+
+			for (int n = 0; n < Math.min(chestCount, chestOffsets.length); n++) {
+				int dx = chestOffsets[n][0];
+				int dz = chestOffsets[n][1];
+				chest(access, world, sbb, box, c + dx, floor + 1, c + dz, facingTowardCenter(dx, dz));
 			}
 		}
 	}
@@ -207,6 +280,22 @@ public final class MushroomTowerDecor {
 			candidates[count++] = side;
 		}
 		return candidates[rand.nextInt(count)];
+	}
+
+	/** 外墙法向（中心→墙）对应"朝向房间中央"的朝向。 */
+	private static Direction inwardFacing(int[] wall) {
+		if (wall[0] > 0) return Direction.WEST;
+		if (wall[0] < 0) return Direction.EAST;
+		if (wall[1] > 0) return Direction.NORTH;
+		return Direction.SOUTH;
+	}
+
+	/** 角落箱子朝向房间中央（对角点优先按 x 轴回头，避免朝墙）。 */
+	private static Direction facingTowardCenter(int dx, int dz) {
+		if (Math.abs(dx) >= Math.abs(dz)) {
+			return dx > 0 ? Direction.WEST : Direction.EAST;
+		}
+		return dz > 0 ? Direction.NORTH : Direction.SOUTH;
 	}
 
 	/**
@@ -248,21 +337,33 @@ public final class MushroomTowerDecor {
 	}
 
 	/**
-	 * 给走廊的栏杆挂路灯：只在两端各一盏（正好在两座塔的门口），中间不放 —— 一路排过去太密。
+	 * 给走廊栏杆补路灯：两端固定亮灯，中段每 3 格有概率补一盏，避免"整条全亮"的流水线感。
 	 * <p>
 	 * 桥的横截面：走道在局部 z = 1，两侧栏杆在 z = 0 / z = 2、高 1 格（y = 1），
-	 * 灯就放在 z = 0 那侧栏杆顶上（y = 2）。桥是露天的（postProcess 只铺栏杆和走道），
-	 * 头顶没有东西；包围盒沿走道方向是 0..size-1，x = 0 和 x = size-1 就是两道门。
+	 * 灯放在栏杆顶（y = 2）。为保证跨区块一致，这里也用结构盒固定种子。
 	 */
 	public static void decorateBridge(StructurePiece piece, WorldGenLevel world, BoundingBox sbb) {
 		int size = ((TowerWingComponentAccessor) piece).twilightmoonshine$getSize();
 		if (size < 3) return;
 
 		TFStructureComponentOldAccessor access = (TFStructureComponentOldAccessor) piece;
-		BlockState jar = TFBlocks.FIREFLY_JAR.value().defaultBlockState();
+		RandomSource rand = RandomSource.create(seedOf(piece, size) ^ 0x53A9E7D1L);
 
-		access.twilightmoonshine$placeBlock(world, jar, 0, 2, 0, sbb);
-		access.twilightmoonshine$placeBlock(world, jar, size - 1, 2, 0, sbb);
+		BlockState edge = rand.nextBoolean()
+			? TFBlocks.FIREFLY_JAR.value().defaultBlockState()
+			: TFBlocks.HUGE_MUSHGLOOM.value().defaultBlockState();
+		access.twilightmoonshine$placeBlock(world, edge, 0, 2, 0, sbb);
+		access.twilightmoonshine$placeBlock(world, edge, size - 1, 2, 0, sbb);
+
+		for (int x = 3; x <= size - 4; x += 3) {
+			if (rand.nextFloat() < 0.55F) {
+				int z = rand.nextBoolean() ? 0 : 2;
+				BlockState mid = rand.nextFloat() < 0.25F
+					? Blocks.SHROOMLIGHT.defaultBlockState()
+					: TFBlocks.FIREFLY_JAR.value().defaultBlockState();
+				access.twilightmoonshine$placeBlock(world, mid, x, 2, z, sbb);
+			}
+		}
 	}
 
 	/**
