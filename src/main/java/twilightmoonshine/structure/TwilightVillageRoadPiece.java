@@ -18,8 +18,13 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import twilightforest.init.TFBlocks;
 import twilightmoonshine.TwilightMoonshine;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class TwilightVillageRoadPiece extends StructurePiece {
 
+    private final int originX;
+    private final int originZ;
     private final int roadMinX;
     private final int roadMinZ;
     private final int roadMaxX;
@@ -27,6 +32,7 @@ public class TwilightVillageRoadPiece extends StructurePiece {
     private final int baseY;
     private final boolean alongX;
     private final boolean withLamps;
+    private final int[] packedCells;
 
     public TwilightVillageRoadPiece(int minX, int minZ, int maxX, int maxZ, int baseY, boolean alongX, boolean withLamps) {
         super(TwilightMoonshine.TWILIGHT_VILLAGE_ROAD_PIECE.value(), 0,
@@ -38,6 +44,8 @@ public class TwilightVillageRoadPiece extends StructurePiece {
                 baseY + 12,
                 maxZ + (withLamps ? 2 : 0)
             ));
+        this.originX = minX;
+        this.originZ = minZ;
         this.roadMinX = minX;
         this.roadMinZ = minZ;
         this.roadMaxX = maxX;
@@ -45,10 +53,60 @@ public class TwilightVillageRoadPiece extends StructurePiece {
         this.baseY = baseY;
         this.alongX = alongX;
         this.withLamps = withLamps;
+        this.packedCells = new int[0];
+    }
+
+    public TwilightVillageRoadPiece(int originX, int originZ, int baseY, int[] packedCells) {
+        super(TwilightMoonshine.TWILIGHT_VILLAGE_ROAD_PIECE.value(), 0,
+            boundsFromCells(originX, originZ, baseY, packedCells));
+        BoundingBox bb = this.getBoundingBox();
+        this.originX = originX;
+        this.originZ = originZ;
+        this.roadMinX = bb.minX();
+        this.roadMinZ = bb.minZ();
+        this.roadMaxX = bb.maxX();
+        this.roadMaxZ = bb.maxZ();
+        this.baseY = baseY;
+        this.alongX = true;
+        this.withLamps = false;
+        this.packedCells = packedCells.clone();
+    }
+
+    public static int packCell(int dx, int dz) {
+        return ((dx & 0xFFFF) << 16) | (dz & 0xFFFF);
+    }
+
+    private static int unpackDx(int packed) {
+        return (short) (packed >>> 16);
+    }
+
+    private static int unpackDz(int packed) {
+        return (short) (packed & 0xFFFF);
+    }
+
+    private static BoundingBox boundsFromCells(int originX, int originZ, int baseY, int[] cells) {
+        if (cells.length == 0) {
+            return new BoundingBox(originX, baseY - 8, originZ, originX, baseY + 12, originZ);
+        }
+        int minX = Integer.MAX_VALUE;
+        int minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        int maxZ = Integer.MIN_VALUE;
+        for (int packed : cells) {
+            int wx = originX + unpackDx(packed);
+            int wz = originZ + unpackDz(packed);
+            if (wx < minX) minX = wx;
+            if (wz < minZ) minZ = wz;
+            if (wx > maxX) maxX = wx;
+            if (wz > maxZ) maxZ = wz;
+        }
+        return new BoundingBox(minX, baseY - 8, minZ, maxX, baseY + 12, maxZ);
     }
 
     public TwilightVillageRoadPiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(TwilightMoonshine.TWILIGHT_VILLAGE_ROAD_PIECE.value(), tag);
+        this.originX = tag.getIntOr("OX", tag.getIntOr("X0", 0));
+        this.originZ = tag.getIntOr("OZ", tag.getIntOr("Z0", 0));
         this.roadMinX = tag.getIntOr("X0", 0);
         this.roadMinZ = tag.getIntOr("Z0", 0);
         this.roadMaxX = tag.getIntOr("X1", 0);
@@ -56,10 +114,13 @@ public class TwilightVillageRoadPiece extends StructurePiece {
         this.baseY = tag.getIntOr("BY", 32);
         this.alongX = tag.getBooleanOr("AX", true);
         this.withLamps = tag.getBooleanOr("WL", false);
+        this.packedCells = tag.getIntArray("Cells").orElse(new int[0]);
     }
 
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+        tag.putInt("OX", this.originX);
+        tag.putInt("OZ", this.originZ);
         tag.putInt("X0", this.roadMinX);
         tag.putInt("Z0", this.roadMinZ);
         tag.putInt("X1", this.roadMaxX);
@@ -67,12 +128,19 @@ public class TwilightVillageRoadPiece extends StructurePiece {
         tag.putInt("BY", this.baseY);
         tag.putBoolean("AX", this.alongX);
         tag.putBoolean("WL", this.withLamps);
+        if (this.packedCells.length > 0) {
+            tag.putIntArray("Cells", this.packedCells);
+        }
     }
 
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structureManager,
                             ChunkGenerator generator, RandomSource random,
                             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos pos) {
+        if (this.packedCells.length > 0) {
+            postProcessOrganicCells(level, chunkBB);
+            return;
+        }
         int startX = Math.max(this.roadMinX, chunkBB.minX());
         int endX = Math.min(this.roadMaxX, chunkBB.maxX());
         int startZ = Math.max(this.roadMinZ, chunkBB.minZ());
@@ -80,38 +148,10 @@ public class TwilightVillageRoadPiece extends StructurePiece {
 
         for (int x = startX; x <= endX; x++) {
             for (int z = startZ; z <= endZ; z++) {
-                int groundY = findSurfaceY(level, x, z);
-                if (groundY < baseY - 8 || groundY > baseY + 8) continue;
-
-                BlockPos surfacePos = new BlockPos(x, groundY, z);
-                BlockState existing = level.getBlockState(surfacePos);
-                if (isProtectedVillageBlock(existing)) continue;
-
-                BlockState above = level.getBlockState(surfacePos.above());
-                if (isProtectedVillageBlock(above)) continue;
-
-                boolean isWater = !existing.getFluidState().isEmpty();
-                if (isWater) {
-                    level.setBlock(surfacePos, TFBlocks.TWILIGHT_OAK_PLANKS.get().defaultBlockState(), Block.UPDATE_CLIENTS);
-                } else {
-                    boolean center = alongX
-                        ? (z > roadMinZ && z < roadMaxZ)
-                        : (x > roadMinX && x < roadMaxX);
-                    BlockState pathBlock = pickRoadBlock(x, groundY, z, center);
-                    if (pathBlock != null) {
-                        level.setBlock(surfacePos, pathBlock, Block.UPDATE_CLIENTS);
-                    }
-                }
-
-                // Keep lane unobstructed above ground
-                for (int dy = 1; dy <= 4; dy++) {
-                    BlockPos clearPos = surfacePos.above(dy);
-                    BlockState clearExisting = level.getBlockState(clearPos);
-                    if (isProtectedVillageBlock(clearExisting)) break;
-                    if (!clearExisting.isAir()) {
-                        level.setBlock(clearPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                    }
-                }
+                boolean center = alongX
+                    ? (z > roadMinZ && z < roadMaxZ)
+                    : (x > roadMinX && x < roadMaxX);
+                placeRoadColumn(level, x, z, center);
             }
         }
 
@@ -131,6 +171,57 @@ public class TwilightVillageRoadPiece extends StructurePiece {
                     lampIndex++;
                     tryPlaceLamp(level, chunkBB, lx, z);
                 }
+            }
+        }
+    }
+
+    private void postProcessOrganicCells(WorldGenLevel level, BoundingBox chunkBB) {
+        Set<Integer> cellLookup = new HashSet<>(this.packedCells.length * 2);
+        for (int packed : this.packedCells) {
+            cellLookup.add(packed);
+        }
+        for (int packed : this.packedCells) {
+            int dx = unpackDx(packed);
+            int dz = unpackDz(packed);
+            int wx = this.originX + dx;
+            int wz = this.originZ + dz;
+            if (!chunkBB.isInside(wx, this.baseY, wz)) continue;
+
+            boolean interior = cellLookup.contains(packCell(dx + 1, dz))
+                && cellLookup.contains(packCell(dx - 1, dz))
+                && cellLookup.contains(packCell(dx, dz + 1))
+                && cellLookup.contains(packCell(dx, dz - 1));
+            placeRoadColumn(level, wx, wz, interior);
+        }
+    }
+
+    private void placeRoadColumn(WorldGenLevel level, int x, int z, boolean interior) {
+        int groundY = findSurfaceY(level, x, z);
+        if (groundY < baseY - 8 || groundY > baseY + 8) return;
+
+        BlockPos surfacePos = new BlockPos(x, groundY, z);
+        BlockState existing = level.getBlockState(surfacePos);
+        if (isProtectedVillageBlock(existing)) return;
+
+        BlockState above = level.getBlockState(surfacePos.above());
+        if (isProtectedVillageBlock(above)) return;
+
+        boolean isWater = !existing.getFluidState().isEmpty();
+        if (isWater) {
+            level.setBlock(surfacePos, TFBlocks.TWILIGHT_OAK_PLANKS.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        } else {
+            BlockState pathBlock = pickRoadBlock(x, groundY, z, interior);
+            if (pathBlock != null) {
+                level.setBlock(surfacePos, pathBlock, Block.UPDATE_CLIENTS);
+            }
+        }
+
+        for (int dy = 1; dy <= 4; dy++) {
+            BlockPos clearPos = surfacePos.above(dy);
+            BlockState clearExisting = level.getBlockState(clearPos);
+            if (isProtectedVillageBlock(clearExisting)) break;
+            if (!clearExisting.isAir()) {
+                level.setBlock(clearPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
     }
@@ -172,11 +263,18 @@ public class TwilightVillageRoadPiece extends StructurePiece {
         return y;
     }
 
-    private static BlockState pickRoadBlock(int x, int y, int z, boolean center) {
+    private static BlockState pickRoadBlock(int x, int y, int z, boolean interior) {
+        int hash = x * 374761393 ^ z * 668265263 ^ y * 1442695041;
+        hash = (hash ^ (hash >>> 13)) * 1274126177;
+        int roll = Math.floorMod(hash ^ (hash >>> 16), 100);
+        int grassChance = interior ? 7 : 18;
+        if (roll < grassChance) {
+            return Blocks.GRASS_BLOCK.defaultBlockState();
+        }
         return Blocks.DIRT_PATH.defaultBlockState();
     }
 
-    private static boolean isProtectedVillageBlock(BlockState state) {
+    static boolean isProtectedVillageBlock(BlockState state) {
         if (state.isAir()) return false;
         return state.is(TFBlocks.TWILIGHT_OAK_PLANKS.get())
             || state.is(TFBlocks.CANOPY_PLANKS.get())
@@ -215,6 +313,12 @@ public class TwilightVillageRoadPiece extends StructurePiece {
             || state.is(Blocks.BRICK_STAIRS)
             || state.is(Blocks.BRICK_SLAB)
             || state.is(Blocks.BRICK_WALL)
-            || state.is(Blocks.FARMLAND);
+            || state.is(Blocks.FARMLAND)
+            || state.is(Blocks.HAY_BLOCK)
+            || state.is(Blocks.PUMPKIN)
+            || state.is(Blocks.JACK_O_LANTERN)
+            || state.is(Blocks.CARVED_PUMPKIN)
+            || state.is(Blocks.BARREL)
+            || state.is(Blocks.COMPOSTER);
     }
 }

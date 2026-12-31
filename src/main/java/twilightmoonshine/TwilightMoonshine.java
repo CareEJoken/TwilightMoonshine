@@ -68,6 +68,7 @@ import twilightmoonshine.item.recipe.SecretRecipe;
 import twilightmoonshine.structure.ProceduralQuestIslandPiece;
 import twilightmoonshine.structure.QuestIslandPiece;
 import twilightmoonshine.structure.QuestIslandStructure;
+import twilightmoonshine.structure.TwilightVillageDecorPiece;
 import twilightmoonshine.structure.TwilightVillagePiece;
 import twilightmoonshine.structure.TwilightVillageRoadPiece;
 import twilightmoonshine.structure.TwilightVillageStructure;
@@ -115,6 +116,9 @@ public class TwilightMoonshine {
 
     public static final DeferredHolder<StructurePieceType, StructurePieceType> TWILIGHT_VILLAGE_ROAD_PIECE =
         STRUCTURE_PIECE_TYPES.register("twilight_village_road_piece", () -> TwilightVillageRoadPiece::new);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TWILIGHT_VILLAGE_DECOR_PIECE =
+        STRUCTURE_PIECE_TYPES.register("twilight_village_decor_piece", () -> TwilightVillageDecorPiece::new);
 
     // --- Villager types ---
     public static final DeferredRegister<VillagerType> VILLAGER_TYPES =

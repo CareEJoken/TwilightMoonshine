@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.BlastFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -366,9 +365,9 @@ public final class TwilightVillageBlueprints {
         for (int x = 4; x <= 6; x++) {
             bp.set(x, 5, 5, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
         }
-        bp.set(5, 4, 5, Blocks.BELL.defaultBlockState()
+        bp.set(3, 2, 2, Blocks.BELL.defaultBlockState()
             .setValue(BellBlock.FACING, Direction.SOUTH)
-            .setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING));
+            .setValue(BellBlock.ATTACHMENT, BellAttachType.SINGLE_WALL));
         bp.set(4, 4, 7, hangingLantern());
         bp.set(6, 4, 3, hangingLantern());
 
@@ -395,7 +394,6 @@ public final class TwilightVillageBlueprints {
 
         bp.addIronGolem(5, 1, 9);
         bp.addVillager(2, 1, 5, VillagerProfession.NONE);
-        bp.addBabyVillager(8, 1, 5);
         return bp;
     }
 
@@ -554,7 +552,6 @@ public final class TwilightVillageBlueprints {
         bp.placeCeilingLantern(6, 7, 5);
 
         bp.addVillager(5, 1, 6, VillagerProfession.NONE);
-        bp.addVillager(7, 1, 6, VillagerProfession.NONE);
         bp.addBabyVillager(6, 1, 5);
         return bp;
     }
@@ -606,8 +603,6 @@ public final class TwilightVillageBlueprints {
                 bp.set(x, 1, 8, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
             }
         }
-        bp.set(5, 1, 8, TFBlocks.TWILIGHT_OAK_GATE.get().defaultBlockState()
-            .setValue(FenceGateBlock.FACING, Direction.NORTH));
         bp.set(1, 1, 1, Blocks.HAY_BLOCK.defaultBlockState());
         bp.set(2, 1, 1, Blocks.HAY_BLOCK.defaultBlockState());
         bp.set(1, 2, 1, Blocks.HAY_BLOCK.defaultBlockState());
@@ -930,7 +925,7 @@ public final class TwilightVillageBlueprints {
         for (int z = 2; z <= 6; z++) {
             bp.set(9, 1, z, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         }
-        bp.set(8, 1, 6, TFBlocks.TWILIGHT_OAK_GATE.get().defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH));
+        bp.set(8, 1, 6, Blocks.AIR.defaultBlockState());
         bp.set(8, 1, 3, Blocks.HAY_BLOCK.defaultBlockState());
         bp.placeBush(9, 1, 7, true);
         bp.set(1, 1, 7, flower(3));
@@ -941,7 +936,7 @@ public final class TwilightVillageBlueprints {
         bp.placeCeilingLantern(4, 4, 4);
 
         bp.addVillager(4, 1, 4, VillagerProfession.BUTCHER);
-        bp.addSheep(7, 1, 4, DyeColor.WHITE);
+        bp.addBoar(7, 1, 4);
         return bp;
     }
 
@@ -1091,7 +1086,7 @@ public final class TwilightVillageBlueprints {
         bp.set(9, 3, 2, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         bp.set(9, 2, 5, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         bp.set(9, 3, 5, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-        bp.set(8, 1, 6, TFBlocks.TWILIGHT_OAK_GATE.get().defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH));
+        bp.set(8, 1, 6, Blocks.AIR.defaultBlockState());
         bp.set(7, 3, 5, hangingLantern());
         bp.placeBush(1, 1, 7, true);
         bp.set(9, 1, 7, flower(1));
@@ -1176,8 +1171,6 @@ public final class TwilightVillageBlueprints {
         }
         bp.set(0, 3, 7, fireflyJar());
         bp.set(10, 3, 7, fireflyJar());
-        bp.set(5, 1, 7, TFBlocks.TWILIGHT_OAK_GATE.get().defaultBlockState()
-            .setValue(FenceGateBlock.FACING, Direction.NORTH));
 
         bp.fillCobble(1, 0, 1, 5, 0, 3);
         for (int y = 1; y <= 3; y++) {
@@ -1203,16 +1196,14 @@ public final class TwilightVillageBlueprints {
         bp.fillCobble(6, 0, 1, 9, 0, 2);
         bp.set(7, 0, 1, Blocks.WATER.defaultBlockState());
         bp.set(8, 0, 1, Blocks.WATER.defaultBlockState());
-        bp.setShutter(7, 1, 2, TFBlocks.TWILIGHT_OAK_TRAPDOOR.get(), Direction.SOUTH);
-        bp.setShutter(8, 1, 2, TFBlocks.TWILIGHT_OAK_TRAPDOOR.get(), Direction.SOUTH);
 
         bp.set(8, 1, 4, flower(3));
         bp.set(2, 1, 5, flower(1));
         bp.set(9, 1, 5, Blocks.SHORT_GRASS.defaultBlockState());
 
         bp.addSheep(3, 1, 5, DyeColor.WHITE);
-        bp.addSheep(7, 1, 4, DyeColor.LIGHT_GRAY);
-        bp.addSheep(5, 1, 4, DyeColor.BROWN);
+        bp.addDeer(7, 1, 4);
+        bp.addBoar(5, 1, 4);
         return bp;
     }
 }
