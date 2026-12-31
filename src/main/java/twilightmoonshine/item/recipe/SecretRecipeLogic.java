@@ -22,9 +22,12 @@ public final class SecretRecipeLogic {
     public static final List<Identifier> PLANT_EXTRACT_CANDIDATES = List.of(
         tf("fiddlehead"), tf("moss_patch"), tf("mayapple"), tf("root_strand"), tf("huge_water_lily"));
 
-    /** 暮色荧光精华候选：荧光蘑菇、火炬浆果、火炬浆果植物、萤火虫、巨魔莓（与配方 JSON 一致） */
+    /** 暮色荧光精华候选：荧光蘑菇、火炬浆果、岩浆膏、烈焰粉、荧石粉（与配方 JSON 一致） */
     public static final List<Identifier> GLOW_ESSENCE_CANDIDATES = List.of(
-        tf("mushgloom"), tf("torchberries"), tf("torchberry_plant"), tf("firefly"), tf("trollber"));
+        tf("mushgloom"), tf("torchberries"),
+        Identifier.withDefaultNamespace("magma_cream"),
+        Identifier.withDefaultNamespace("blaze_powder"),
+        Identifier.withDefaultNamespace("glowstone_dust"));
 
     /** 暮色合金候选：锻铁锭、铁木锭、钢叶、炽铁锭、骑士金属锭（与配方 JSON 一致） */
     public static final List<Identifier> ALLOY_CANDIDATES = List.of(

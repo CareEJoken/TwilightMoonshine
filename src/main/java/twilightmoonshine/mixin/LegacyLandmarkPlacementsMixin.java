@@ -1,6 +1,8 @@
 package twilightmoonshine.mixin;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
@@ -12,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import twilightforest.init.TFBiomes;
 import twilightforest.init.TFStructures;
 import twilightforest.util.landmarks.LegacyLandmarkPlacements;
+import twilightmoonshine.TwilightMoonshine;
 import twilightmoonshine.config.Config;
 import twilightmoonshine.util.MushroomTowerGeneration;
 import twilightmoonshine.util.MushroomTowerGeneration.CenterContext;
@@ -30,6 +33,11 @@ import java.util.Optional;
  */
 @Mixin(value = LegacyLandmarkPlacements.class, remap = false)
 public class LegacyLandmarkPlacementsMixin {
+
+    private static final ResourceKey<Structure> TWILIGHT_VILLAGE_KEY = ResourceKey.create(
+        Registries.STRUCTURE,
+        Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, "twilight_village")
+    );
 
     /**
      * Engine-side: {@code pickVarietyLandmark} is shared by every landmark
@@ -65,12 +73,16 @@ public class LegacyLandmarkPlacementsMixin {
     @Inject(method = "pickLandmarkForChunk", at = @At("HEAD"), cancellable = true)
     private static void mushroomTowerMapLandmark(int chunkX, int chunkZ, LevelReader world,
                                                  CallbackInfoReturnable<ResourceKey<Structure>> cir) {
-        if (Config.MUSHROOM_TOWER_CHANCE.get() <= 0) return;
         int cx = MushroomTowerGeneration.landmarkCenterChunk(chunkX);
         int cz = MushroomTowerGeneration.landmarkCenterChunk(chunkZ);
         BlockPos pos = new BlockPos((cx << 4) + 8, 0, (cz << 4) + 8);
         Optional<ResourceKey<Biome>> biome = world.getBiome(pos).unwrapKey();
-        if (biome.isPresent() && biome.get().equals(TFBiomes.DENSE_MUSHROOM_FOREST)
+        if (biome.isPresent() && biome.get().equals(TFBiomes.CLEARING)) {
+            cir.setReturnValue(TWILIGHT_VILLAGE_KEY);
+            return;
+        }
+        if (Config.MUSHROOM_TOWER_CHANCE.get() > 0
+            && biome.isPresent() && biome.get().equals(TFBiomes.DENSE_MUSHROOM_FOREST)
             && MushroomTowerGeneration.shouldGenerate(cx, cz)) {
             cir.setReturnValue(TFStructures.MUSHROOM_TOWER);
         }

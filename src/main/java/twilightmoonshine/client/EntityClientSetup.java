@@ -14,17 +14,24 @@ public final class EntityClientSetup {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TwilightMoonshine.MOON_RABBIT.get(), MoonRabbitRenderer::new);
+        event.registerEntityRenderer(TwilightMoonshine.MUSHROOM_MONSTER.get(), MushroomMonsterRenderer::new);
+        event.registerEntityRenderer(TwilightMoonshine.MUSHROOM_KING.get(), MushroomKingRenderer::new);
         event.registerBlockEntityRenderer(TwilightMoonshine.MOON_RABBIT_TROPHY_BLOCK_ENTITY.get(), MoonRabbitTrophyRenderer::new);
+        event.registerBlockEntityRenderer(TwilightMoonshine.MUSHROOM_KING_TROPHY_BLOCK_ENTITY.get(), MushroomKingTrophyRenderer::new);
     }
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(MoonRabbitModel.LAYER_LOCATION, MoonRabbitModel::createBodyLayer);
+        event.registerLayerDefinition(MushroomMonsterModel.LAYER_LOCATION, MushroomMonsterModel::createBodyLayer);
+        event.registerLayerDefinition(MushroomKingModel.LAYER_LOCATION, MushroomKingModel::createBodyLayer);
         event.registerLayerDefinition(MoonRabbitTrophyModel.LAYER_LOCATION, MoonRabbitTrophyModel::createBodyLayer);
+        event.registerLayerDefinition(MushroomKingTrophyModel.LAYER_LOCATION, MushroomKingTrophyModel::createBodyLayer);
         event.registerLayerDefinition(FireBeetleIconISTER.LAYER_LOCATION, FireBeetleModel::create);
     }
     @SubscribeEvent
     public static void registerSpecialRenderers(RegisterSpecialModelRendererEvent event) {
         event.register(Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, "moon_rabbit_trophy"), MoonRabbitISTER.Unbaked.CODEC);
+        event.register(Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, "mushroom_king_trophy"), MushroomKingTrophyISTER.Unbaked.CODEC);
         event.register(Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, "fire_beetle_icon"), FireBeetleIconISTER.Unbaked.CODEC);
     }
     @SubscribeEvent

@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import twilightforest.TwilightForestMod;
 import twilightforest.world.components.placements.AvoidLandmarkModifier;
 import twilightforest.world.components.structures.type.MushroomTowerStructure;
+import twilightmoonshine.structure.TwilightVillageStructure;
 
 /**
  * 蘑菇塔顶 / 塔里不许再长"小型结构"（水井、路灯、石圈、方尖碑、树…）。
@@ -52,10 +53,26 @@ public abstract class AvoidLandmarkModifierMixin {
 
 	@Shadow
 	@Final
+	private boolean occupiesVegetation;
+
+	@Shadow
+	@Final
 	private HolderSet<Structure> structuresAllowed;
 
 	@Inject(method = "structureTypeBlocksFeaturePlacement", at = @At("HEAD"), cancellable = true)
 	private void twilightmoonshine$blockInsideMushroomTower(PlacementContext context, BlockPos pos, Structure structure, LongSet coordsForStarts, CallbackInfoReturnable<Boolean> cir) {
+		if (structure instanceof TwilightVillageStructure) {
+			if (!this.occupiesSurface && !this.occupiesUnderground && !this.occupiesVegetation) return;
+			for (Holder<Structure> allowed : this.structuresAllowed) {
+				if (allowed.isBound() && structure.equals(allowed.value())) return;
+			}
+			if (this.twilightmoonshine$insidePieces(context.getLevel(), pos, coordsForStarts, structure, 3)) {
+				TwilightForestMod.LOGGER.debug("Blocked a feature at {} - it falls inside twilight village", pos);
+				cir.setReturnValue(true);
+			}
+			return;
+		}
+
 		if (!(structure instanceof MushroomTowerStructure)) return;
 
 		// 纯植被（occupies_surface/underground 都是 false）不归这条管
@@ -83,6 +100,10 @@ public abstract class AvoidLandmarkModifierMixin {
 	 * 水平各放宽 1 格，收住贴着墙面 / 伞沿落下来的那些。
 	 */
 	private boolean twilightmoonshine$insideMushroomTower(WorldGenLevel level, BlockPos pos, LongSet coordsForStarts, Structure structure) {
+		return this.twilightmoonshine$insidePieces(level, pos, coordsForStarts, structure, 1);
+	}
+
+	private boolean twilightmoonshine$insidePieces(WorldGenLevel level, BlockPos pos, LongSet coordsForStarts, Structure structure, int margin) {
 		int x = pos.getX();
 		int y = pos.getY();
 		int z = pos.getZ();
@@ -100,8 +121,8 @@ public abstract class AvoidLandmarkModifierMixin {
 			for (StructurePiece piece : startForStructure.getPieces()) {
 				BoundingBox box = piece.getBoundingBox();
 
-				if (x >= box.minX() - 1 && x <= box.maxX() + 1
-					&& z >= box.minZ() - 1 && z <= box.maxZ() + 1
+				if (x >= box.minX() - margin && x <= box.maxX() + margin
+					&& z >= box.minZ() - margin && z <= box.maxZ() + margin
 					&& y >= box.minY() && y <= box.maxY() + 4) {
 					return true;
 				}

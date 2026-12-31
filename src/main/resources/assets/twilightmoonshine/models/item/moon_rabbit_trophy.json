@@ -3,10 +3,14 @@
     "particle": "twilightmoonshine:item/moon_rabbit_trophy"
   },
   "display": {
+    "gui": {
+      "rotation": [ 30, 45, 0 ],
+      "translation": [ 0, 0, 12 ]
+    },
     "head": {
       "rotation": [ 180, 0, 180 ],
-      "translation": [ 0, 6, 0 ],
-      "scale": [ 1.1, 1.1, 1.1 ]
+      "translation": [ 0, 14.5, 0 ],
+      "scale": [ 2.6, 2.6, 2.6 ]
     },
     "fixed": {
       "rotation": [ 0, 180, 0 ],

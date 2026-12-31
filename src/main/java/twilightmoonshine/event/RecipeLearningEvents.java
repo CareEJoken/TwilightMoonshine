@@ -42,7 +42,7 @@ public class RecipeLearningEvents {
 
     /** 拥抱日顺承：需要的生物数量与判定半径（方块，与拥抱日进度一致） */
     private static final int EMBRACE_COUNT = 10;
-    private static final double EMBRACE_RANGE = 1.0;
+    private static final double EMBRACE_RANGE = 3.5;
     /** 拥抱日顺承：两次丢出书页之间的冷却（tick，60 秒） */
     private static final int EMBRACE_COOLDOWN_TICKS = 1200;
 
@@ -75,9 +75,10 @@ public class RecipeLearningEvents {
 
     /** 拥抱日顺承：条件达成（暮色之拥 + 1 格内 10 只暮色动物）→ 立即由一只动物丢出书页，之后 60 秒冷却循环 */
     private static void checkEmbraceRecipePage(ServerPlayer player) {
-        if (RecipeKnowledge.knows(player, RecipeKnowledge.GLOW_ESSENCE)) {
+        if (RecipeKnowledge.knows(player, RecipeKnowledge.GLOW_ESSENCE)
+            || RecipeKnowledge.hasPage(player, RecipeKnowledge.GLOW_ESSENCE)) {
             EMBRACE_PAGE_COOLDOWN.remove(player.getUUID());
-            return; // 已掌握：不再丢
+            return;
         }
         if (!player.hasEffect(TwilightMoonshine.TWILIGHT_EMBRACE)) return;
         AABB box = player.getBoundingBox().inflate(EMBRACE_RANGE);
@@ -339,15 +340,25 @@ public class RecipeLearningEvents {
         @Override
         public void tick() {
             if (this.departPoint != null) {
-                // 离开阶段：不再锁定玩家，直直走远（离开途中中立，不攻击玩家）
-                this.mob.getNavigation().moveTo(this.departPoint.x, this.departPoint.y, this.departPoint.z, this.speedModifier);
+                if (this.mob.noPhysics) {
+                    this.mob.getMoveControl().setWantedPosition(
+                        this.departPoint.x, this.departPoint.y + 1.0, this.departPoint.z, this.speedModifier);
+                } else {
+                    this.mob.getNavigation().moveTo(
+                        this.departPoint.x, this.departPoint.y, this.departPoint.z, this.speedModifier);
+                }
                 return;
             }
             if (this.target == null) return;
             this.mob.getLookControl().setLookAt(this.target, 10.0F, this.mob.getMaxHeadXRot());
             // 吸引到 3 格内就停下注视（近到 4 格内早已丢出书页、转而离开）
             if (this.mob.distanceToSqr(this.target) > LURE_STOP_SQR) {
-                this.mob.getNavigation().moveTo(this.target, this.speedModifier);
+                if (this.mob.noPhysics) {
+                    this.mob.getMoveControl().setWantedPosition(
+                        this.target.getX(), this.target.getY() + 1.0, this.target.getZ(), this.speedModifier);
+                } else {
+                    this.mob.getNavigation().moveTo(this.target, this.speedModifier);
+                }
             } else {
                 this.mob.getNavigation().stop();
             }

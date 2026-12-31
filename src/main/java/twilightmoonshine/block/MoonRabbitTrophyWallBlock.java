@@ -35,7 +35,7 @@ public class MoonRabbitTrophyWallBlock extends MoonRabbitAbstractTrophyBlock {
 
     public MoonRabbitTrophyWallBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
     @Override
@@ -60,7 +60,7 @@ public class MoonRabbitTrophyWallBlock extends MoonRabbitAbstractTrophyBlock {
                 Direction direction1 = direction.getOpposite();
                 blockstate = blockstate.setValue(FACING, direction1);
                 if (!getter.getBlockState(blockpos.relative(direction)).canBeReplaced(context)) {
-                    return blockstate;
+                    return blockstate.setValue(POWERED, context.getLevel().hasNeighborSignal(blockpos));
                 }
             }
         }

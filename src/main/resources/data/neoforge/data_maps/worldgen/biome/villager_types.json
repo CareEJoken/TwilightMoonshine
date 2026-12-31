@@ -1,0 +1,25 @@
+{
+  "values": {
+    "twilightforest:clearing": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:forest": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:dense_forest": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:firefly_forest": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:oak_savannah": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:mushroom_forest": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:dense_mushroom_forest": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:enchanted_forest": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:spooky_forest": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:lake": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:stream": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:underground": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:swamp": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:fire_swamp": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:dark_forest": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:dark_forest_center": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:snowy_forest": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:glacier": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:highlands": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:thornlands": { "villager_type": "twilightmoonshine:twilight" },
+    "twilightforest:final_plateau": { "villager_type": "twilightmoonshine:twilight" }
+  }
+}

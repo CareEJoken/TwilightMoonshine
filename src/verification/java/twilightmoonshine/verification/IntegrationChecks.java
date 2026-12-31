@@ -40,6 +40,7 @@ import twilightforest.world.components.structures.mushroomtower.MushroomTowerMai
 import twilightmoonshine.TwilightMoonshine;
 import twilightmoonshine.data.RecipeKnowledge;
 import twilightmoonshine.data.RecipeKnowledgeData;
+import twilightmoonshine.entity.MushroomMonster;
 import twilightmoonshine.item.SecretPageItem;
 import twilightmoonshine.item.recipe.PotionArrowRecipe;
 import twilightmoonshine.item.recipe.SecretRecipe;
@@ -67,6 +68,32 @@ public final class IntegrationChecks {
             require(rabbit != null, "Moon rabbit creation failed");
             rabbit.snapTo(8, 80, 8);
             require(level.addFreshEntity(rabbit), "Moon rabbit spawn failed");
+
+            var mushroomMonster = TwilightMoonshine.MUSHROOM_MONSTER.get().create(level, EntitySpawnReason.COMMAND);
+            require(mushroomMonster != null, "Mushroom monster creation failed");
+            mushroomMonster.setVariant(MushroomMonster.VARIANT_MUSHGLOOM);
+            mushroomMonster.snapTo(10, 80, 10);
+            require(level.addFreshEntity(mushroomMonster), "Mushroom monster spawn failed");
+            var monsterProblems = new ProblemReporter.Collector();
+            var monsterOut = TagValueOutput.createWithContext(monsterProblems, level.registryAccess());
+            mushroomMonster.addAdditionalSaveData(monsterOut);
+            var restoredMonster = TwilightMoonshine.MUSHROOM_MONSTER.get().create(level, EntitySpawnReason.LOAD);
+            require(restoredMonster != null, "Mushroom monster reload creation failed");
+            restoredMonster.readAdditionalSaveData(TagValueInput.create(monsterProblems, level.registryAccess(), monsterOut.buildResult()));
+            require(monsterProblems.isEmpty() && restoredMonster.getVariant() == MushroomMonster.VARIANT_MUSHGLOOM,
+                "Mushroom monster save/load failed");
+
+            var lootRegistry = event.getServer().reloadableRegistries();
+            for (String tablePath : List.of(
+                "entities/mushroom_monster",
+                "chests/mushroom_tower_common",
+                "chests/mushroom_tower_library",
+                "chests/mushroom_tower_treasure")) {
+                var key = net.minecraft.resources.ResourceKey.create(
+                    Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, tablePath));
+                require(lootRegistry.getLootTable(key) != net.minecraft.world.level.storage.loot.LootTable.EMPTY,
+                    "Missing or invalid loot table: " + tablePath);
+            }
 
             var page = new ItemStack(TwilightMoonshine.SECRET_PAGE.get());
             SecretPageItem.bindRecipe(page, RecipeKnowledge.PLANT_EXTRACT);

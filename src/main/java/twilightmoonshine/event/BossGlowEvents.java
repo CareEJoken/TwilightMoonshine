@@ -5,9 +5,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
@@ -24,15 +25,15 @@ public class BossGlowEvents {
     private static final Set<Identifier> TWILIGHT_BOSSES = Set.of(
         Identifier.fromNamespaceAndPath("twilightforest", "naga"),
         Identifier.fromNamespaceAndPath("twilightforest", "lich"),
-        Identifier.fromNamespaceAndPath("twilightforest", "minotaur"),
+        Identifier.fromNamespaceAndPath("twilightforest", "minoshroom"),
         Identifier.fromNamespaceAndPath("twilightforest", "hydra"),
-        Identifier.fromNamespaceAndPath("twilightforest", "yeti"),
+        Identifier.fromNamespaceAndPath("twilightforest", "alpha_yeti"),
         Identifier.fromNamespaceAndPath("twilightforest", "snow_queen"),
         Identifier.fromNamespaceAndPath("twilightforest", "knight_phantom"),
         Identifier.fromNamespaceAndPath("twilightforest", "ur_ghast"));
 
     /** 判据授予的检索半径（方块） */
-    private static final double GIVE_RANGE = 16.0;
+    private static final double GIVE_RANGE = 48.0;
 
     @SubscribeEvent
     public static void onEffectAdded(MobEffectEvent.Added event) {
@@ -42,7 +43,15 @@ public class BossGlowEvents {
         Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         if (key == null || !TWILIGHT_BOSSES.contains(key)) return;
 
-        // 最近的玩家（未旁观、同维度、16 格内）作为该段的进度完成者
+        Entity source = event.getEffectSource();
+        if (source instanceof Projectile projectile) {
+            source = projectile.getOwner();
+        }
+        if (source instanceof ServerPlayer sourcePlayer && sourcePlayer.isAlive() && !sourcePlayer.isSpectator()) {
+            TwilightMoonshine.BOSS_GLOWING_TRIGGER.get().trigger(sourcePlayer, key);
+            return;
+        }
+
         Player best = null;
         double bestSqr = GIVE_RANGE * GIVE_RANGE;
         for (Player player : mob.level().players()) {

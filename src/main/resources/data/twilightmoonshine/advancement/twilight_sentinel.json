@@ -28,10 +28,10 @@
         "boss": "twilightforest:lich"
       }
     },
-    "glow_minotaur": {
+    "glow_minoshroom": {
       "trigger": "twilightmoonshine:boss_glowing",
       "conditions": {
-        "boss": "twilightforest:minotaur"
+        "boss": "twilightforest:minoshroom"
       }
     },
     "glow_hydra": {
@@ -40,10 +40,10 @@
         "boss": "twilightforest:hydra"
       }
     },
-    "glow_yeti": {
+    "glow_alpha_yeti": {
       "trigger": "twilightmoonshine:boss_glowing",
       "conditions": {
-        "boss": "twilightforest:yeti"
+        "boss": "twilightforest:alpha_yeti"
       }
     },
     "glow_snow_queen": {
@@ -73,13 +73,13 @@
       "glow_lich"
     ],
     [
-      "glow_minotaur"
+      "glow_minoshroom"
     ],
     [
       "glow_hydra"
     ],
     [
-      "glow_yeti"
+      "glow_alpha_yeti"
     ],
     [
       "glow_snow_queen"

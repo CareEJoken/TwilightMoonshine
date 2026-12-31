@@ -1,7 +1,5 @@
 package twilightmoonshine.client.renderer;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -10,12 +8,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.rabbit.Rabbit;
-import net.minecraft.world.item.ItemDisplayContext;
 import twilightmoonshine.TwilightMoonshine;
 
 /**
@@ -28,12 +21,10 @@ public class MoonRabbitTrophyModel extends Model<Void> {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
         Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, "moon_rabbit_trophy"), "main");
 
-    private final ModelPart root;
     private final ModelPart head;
 
     public MoonRabbitTrophyModel(ModelPart root) {
         super(root, net.minecraft.client.renderer.rendertype.RenderTypes::entityCutout);
-        this.root = root;
         this.head = root.getChild("head");
     }
 
@@ -50,8 +41,8 @@ public class MoonRabbitTrophyModel extends Model<Void> {
         // 头盒必须以部件原点为中心（z -2.5..2.5），否则地面版旋转时头部会绕盒子的
         // 后边缘甩出去（朝北居中、朝南偏出 ~5px），墙版也会四面墙各不同。
         // 子部件 z 已按新轴心重新对齐，模型渲染观感与之前完全一致。
-        PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(32, 0)
-                .addBox(-2.5F, -4.0F, -2.5F, 5.0F, 4.0F, 5.0F),
+        PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(32, 0).mirror()
+                .addBox(-2.5F, -4.0F, -2.5F, 5.0F, 4.0F, 5.0F).mirror(false),
             PartPose.offset(0.0F, 0.0F, 0.0F));
 
         // 额饰（挂在 head 下，跟随头部旋转）
@@ -60,24 +51,18 @@ public class MoonRabbitTrophyModel extends Model<Void> {
             PartPose.offset(0.0F, 8.0F, 0.0F));
 
         // 耳朵/鼻子在实体模型里与 head 同位置挂在 root 下，这里改挂到 head 下
-        head.addOrReplaceChild("right_ear", CubeListBuilder.create().texOffs(58, 0)
-                .addBox(-2.5F, -9.0F, 1.5F, 2.0F, 5.0F, 1.0F),
-            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.2618F, 0.0F));
+        head.addOrReplaceChild("right_ear", CubeListBuilder.create().texOffs(58, 0).mirror()
+                .addBox(-2.5F, -9.0F, -1.0F, 2.0F, 5.0F, 1.0F).mirror(false),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 2.5F, 0.0F, -0.2618F, 0.0F));
 
-        head.addOrReplaceChild("left_ear", CubeListBuilder.create().texOffs(52, 0)
-                .addBox(0.5F, -9.0F, 1.5F, 2.0F, 5.0F, 1.0F),
-            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.2618F, 0.0F));
+        head.addOrReplaceChild("left_ear", CubeListBuilder.create().texOffs(52, 0).mirror()
+                .addBox(0.5F, -9.0F, -1.0F, 2.0F, 5.0F, 1.0F).mirror(false),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 2.5F, 0.0F, 0.2618F, 0.0F));
 
-        head.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(32, 9)
-                .addBox(-0.5F, -2.5F, -3.0F, 1.0F, 1.0F, 1.0F),
+        head.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(32, 9).mirror()
+                .addBox(-0.5F, -2.5F, -3.0F, 1.0F, 1.0F, 1.0F).mirror(false),
             PartPose.offset(0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 64, 32);
     }
-
-    public void setupRotationsForTrophy(float x, float y, float z, float mouthAngle) {
-        this.head.yRot = y * Mth.DEG_TO_RAD;
-        this.head.xRot = z * Mth.DEG_TO_RAD;
-    }
-
 }

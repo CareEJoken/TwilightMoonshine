@@ -28,7 +28,7 @@ public class EmbraceAdvancementEvents {
 
     /** 拥抱日：需要的生物数量和判定半径（方块） */
     private static final int HUG_COUNT = 10;
-    private static final double HUG_RANGE = 1.0;
+    private static final double HUG_RANGE = 3.5;
     /** 甲虫乐队：判定半径（方块） */
     private static final double BEETLE_RANGE = 4.0;
     /** 唱片机：判定半径（方块） */

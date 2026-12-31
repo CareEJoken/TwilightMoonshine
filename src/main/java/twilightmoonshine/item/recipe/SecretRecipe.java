@@ -48,7 +48,6 @@ public class SecretRecipe extends CustomRecipe {
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
             if (stack.isEmpty()) continue;
-            if (stack.getCount() != 1) return false;
             if (!present.add(stack.getItem())) return false;
         }
         return present.size() == 3 && present.equals(secret);

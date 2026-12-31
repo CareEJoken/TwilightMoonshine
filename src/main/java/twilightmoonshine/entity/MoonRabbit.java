@@ -2,23 +2,28 @@ package twilightmoonshine.entity;
 
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.ClimbOnTopOfPowderSnowGoal;
@@ -38,7 +43,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.Path;
+import org.jspecify.annotations.Nullable;
 import twilightmoonshine.TwilightMoonshine;
 import twilightmoonshine.data.RecipeKnowledge;
 
@@ -142,6 +149,8 @@ public class MoonRabbit extends Rabbit {
             if (this.getSneezeTicks() == 0) {
                 this.doSneeze();
             }
+        } else if (!this.level().isClientSide() && this.getInflateLevel() >= MAX_LEVEL && this.getSneezeTicks() <= 0) {
+            this.startSneezeSequence();
         }
     }
 
@@ -169,17 +178,17 @@ public class MoonRabbit extends Rabbit {
             return InteractionResult.SUCCESS;
         }
         if (this.isGrowthFood(stack)) {
-            if (this.level().isClientSide()) {
-                return InteractionResult.CONSUME;
-            }
             if (this.getInflateLevel() >= MAX_LEVEL || this.getSneezeTicks() > 0) {
                 return InteractionResult.PASS;
+            }
+            if (this.level().isClientSide()) {
+                return InteractionResult.CONSUME;
             }
             int oldLevel = this.getInflateLevel();
             int newLevel = Math.min(MAX_LEVEL, oldLevel + 1 + this.random.nextInt(2)); // 每次 +1~2 级
             this.setInflateLevel(newLevel);
             this.playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 1.0F);
-            stack.consume(1, player);
+            this.usePlayerItem(player, hand, stack);
             // 跺跺脚！：喂食让月兔变大即触发（喂到任意新等级）
             if (player instanceof ServerPlayer serverPlayer) {
                 TwilightMoonshine.MOON_RABBIT_INFLATE_TRIGGER.get().trigger(serverPlayer);
@@ -241,13 +250,18 @@ public class MoonRabbit extends Rabbit {
             return InteractionResult.SUCCESS;
         }
         Component potionName = stack.getHoverName();
+        boolean returnBottle = stack.is(Items.POTION) && !player.getAbilities().instabuild;
         this.potionTradeBits = (byte) (this.potionTradeBits | give);
-        stack.shrink(1);
+        stack.consume(1, player);
+        if (returnBottle) {
+            giveOrDrop(player, new ItemStack(Items.GLASS_BOTTLE));
+        }
         // 喝药水用"啜饮"音效（不是吃东西的声音）
         this.playSound(SoundEvents.GENERIC_DRINK.value(), 1.0F, 1.0F);
         if (this.potionTradeBits == 7) {
             // 集齐三种：兑一杯月光私酿，重新计数
             this.potionTradeBits = 0;
+            TwilightMoonshine.POTION_TRADE_COMPLETE_TRIGGER.get().trigger(player);
             if (!this.trophyGiven) {
                 // 首次完成：私酿之外再送一座月兔战利品（只送一次）。
                 // 用合并消息而不用两条——displayClientMessage(true) 是 actionbar，
@@ -255,18 +269,24 @@ public class MoonRabbit extends Rabbit {
                 this.trophyGiven = true;
                 player.sendOverlayMessage(
                     Component.translatable("message.twilightmoonshine.potion_trade.complete_trophy"));
-                player.addItem(new ItemStack(TwilightMoonshine.MOONSHINE.get()));
-                player.addItem(new ItemStack(TwilightMoonshine.MOON_RABBIT_TROPHY.get()));
+                giveOrDrop(player, new ItemStack(TwilightMoonshine.MOONSHINE.get()));
+                giveOrDrop(player, new ItemStack(TwilightMoonshine.MOON_RABBIT_TROPHY.get()));
             } else {
                 player.sendOverlayMessage(
                     Component.translatable("message.twilightmoonshine.potion_trade.complete"));
-                player.addItem(new ItemStack(TwilightMoonshine.MOONSHINE.get()));
+                giveOrDrop(player, new ItemStack(TwilightMoonshine.MOONSHINE.get()));
             }
         } else {
             player.sendOverlayMessage(
                 Component.translatable("message.twilightmoonshine.potion_trade.taken", potionName));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static void giveOrDrop(ServerPlayer player, ItemStack reward) {
+        if (!player.getInventory().add(reward) && !reward.isEmpty()) {
+            player.drop(reward, false);
+        }
     }
 
     private boolean isCarrotFood(ItemStack stack) {
@@ -280,11 +300,14 @@ public class MoonRabbit extends Rabbit {
 
     // 喂错食物：村民生气粒子（头部上方）
     private void showAngryParticles() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
         for (int i = 0; i < 3 + this.random.nextInt(3); i++) {
             double x = this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
             double y = this.getY() + this.getBbHeight() * 0.85 + this.random.nextDouble() * 0.3;
             double z = this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
-            this.level().addParticle(ParticleTypes.ANGRY_VILLAGER, x, y, z, 0.0, 0.0, 0.0);
+            serverLevel.sendParticles(ParticleTypes.ANGRY_VILLAGER, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
         }
     }
 
@@ -298,6 +321,7 @@ public class MoonRabbit extends Rabbit {
         this.playSound(TwilightMoonshine.MOON_RABBIT_SNEEZE.get(), 1.0F, this.getVoicePitch());
         this.spawnSneezeLoot();
         this.setInflateLevel(0);
+        this.setSneezeTicks(-1);
     }
 
     // 战利品：固定 40% 粘液球 0~2 个，60% 月石碎片 1~3 个；
@@ -324,11 +348,13 @@ public class MoonRabbit extends Rabbit {
         if (this.recipeFeeder != null && this.level().getServer() != null) {
             ServerPlayer feeder = this.level().getServer().getPlayerList().getPlayer(this.recipeFeeder);
             if (feeder != null) {
-                float chance = this.firstSneezeDone ? RECIPE_SNEEZE_CHANCE : 1.0F;
-                RecipeKnowledge.grantPageIfChance(feeder, RecipeKnowledge.PLANT_EXTRACT, chance);
+                if (!RecipeKnowledge.hasPage(feeder, RecipeKnowledge.PLANT_EXTRACT)) {
+                    float chance = this.firstSneezeDone ? RECIPE_SNEEZE_CHANCE : 1.0F;
+                    RecipeKnowledge.grantPageIfChance(feeder, RecipeKnowledge.PLANT_EXTRACT, chance);
+                }
+                this.firstSneezeDone = true;
             }
         }
-        this.firstSneezeDone = true;
         this.recipeFeeder = null;
     }
 
@@ -348,8 +374,14 @@ public class MoonRabbit extends Rabbit {
     @Override
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.entityData.set(DATA_LEVEL, (byte) Math.max(0, Math.min(MAX_LEVEL, tag.getByteOr("MoonInflateLevel", (byte) 0))));
-        this.entityData.set(DATA_SNEEZE_TICKS, tag.getIntOr("MoonSneezeTicks", 0));
+        int loadedLevel = Math.max(0, Math.min(MAX_LEVEL, tag.getByteOr("MoonInflateLevel", (byte) 0)));
+        int loadedSneezeTicks = tag.getIntOr("MoonSneezeTicks", -1);
+        if (loadedLevel >= MAX_LEVEL && loadedSneezeTicks <= 0) {
+            loadedSneezeTicks = SNEEZE_DELAY_TICKS;
+        }
+        this.entityData.set(DATA_LEVEL, (byte) loadedLevel);
+        this.entityData.set(DATA_SNEEZE_TICKS, loadedSneezeTicks);
+        this.refreshDimensions();
         this.recipeFeeder = tag.read("MoonRecipeFeeder", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         this.firstSneezeDone = tag.getBooleanOr("MoonFirstSneeze", false);
         this.potionTradeBits = tag.getByteOr("MoonPotionTrade", (byte) 0);
@@ -405,6 +437,27 @@ public class MoonRabbit extends Rabbit {
     @Override
     public boolean canBreed() {
         return false;
+    }
+
+    @Override
+    public @Nullable Rabbit getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        return null;
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+                                                  EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
+        this.setAge(0);
+        return result;
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> type, T value) {
+        if (type == DataComponents.RABBIT_VARIANT) {
+            return false;
+        }
+        return super.applyImplicitComponent(type, value);
     }
 
     // 胡萝卜/金胡萝卜：可引诱跟随，但喂食会惹怒月兔（见 mobInteract）；蒲公英不再是食物
@@ -465,7 +518,7 @@ public class MoonRabbit extends Rabbit {
             Rabbit.RabbitJumpControl jumpControl = (Rabbit.RabbitJumpControl) this.rabbit.jumpControl;
             if (this.rabbit.onGround() && !this.rabbit.jumping && !jumpControl.wantJump()) {
                 this.setSpeedIfNeeded(0.0);
-            } else if (this.hasWanted()) {
+            } else if (this.hasWanted() || this.operation == MoveControl.Operation.JUMPING) {
                 this.setSpeedIfNeeded(this.nextJumpSpeed);
             }
             super.tick();
@@ -486,6 +539,7 @@ public class MoonRabbit extends Rabbit {
                 speed = 1.5;
             }
             super.setWantedPosition(x, y, z, speed);
+            this.lastSetSpeed = speed;
             if (speed > 0.0) {
                 this.nextJumpSpeed = speed;
             }

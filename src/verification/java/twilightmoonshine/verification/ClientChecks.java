@@ -13,6 +13,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import twilightmoonshine.TwilightMoonshine;
 import twilightforest.client.model.item.AnimatedItemModel;
 import twilightmoonshine.client.renderer.MoonRabbitModel;
+import twilightmoonshine.client.renderer.MushroomMonsterModel;
+import twilightmoonshine.client.renderer.MushroomMonsterRenderState;
 
 /** Startup/model-baking smoke test only; enabled with -Pverify and excluded from the jar. */
 @EventBusSubscriber(modid = "twilightmoonshine_verification", value = Dist.CLIENT)
@@ -41,6 +43,14 @@ public final class ClientChecks {
             var rabbitState = new RabbitRenderState();
             rabbitState.jumpCompletion = 0.5F;
             rabbitModel.setupAnim(rabbitState);
+
+            var mushroomModel = new MushroomMonsterModel(MushroomMonsterModel.createBodyLayer().bakeRoot());
+            var mushroomState = new MushroomMonsterRenderState();
+            mushroomState.walkAnimationSpeed = 0.8F;
+            mushroomState.sporeProgress = 0.5F;
+            mushroomState.attackProgress = 0.4F;
+            mushroomModel.setupAnim(mushroomState);
+
             Files.writeString(Path.of("verification-client-passed.txt"), "Client startup and " + checked + " item models passed.\n");
             TwilightMoonshine.LOGGER.info("MOONSHINE_CLIENT_VERIFICATION_PASSED: {} item models", checked);
         } finally {

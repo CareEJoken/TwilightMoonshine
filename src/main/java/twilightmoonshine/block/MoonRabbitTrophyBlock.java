@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -28,7 +27,7 @@ public class MoonRabbitTrophyBlock extends MoonRabbitAbstractTrophyBlock {
 
     public MoonRabbitTrophyBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.getStateDefinition().any().setValue(ROTATION, 0));
+        this.registerDefaultState(this.defaultBlockState().setValue(ROTATION, 0));
     }
 
     @Override
@@ -42,13 +41,10 @@ public class MoonRabbitTrophyBlock extends MoonRabbitAbstractTrophyBlock {
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state) {
-        return Shapes.empty();
-    }
-
-    @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(ROTATION, Mth.floor(context.getRotation() * 16.0F / 360.0F + 0.5D) & 15);
+        return this.defaultBlockState()
+            .setValue(ROTATION, Mth.floor(context.getRotation() * 16.0F / 360.0F + 0.5D) & 15)
+            .setValue(POWERED, context.getLevel().hasNeighborSignal(context.getClickedPos()));
     }
 
     @Override

@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "twilightmoonshine:moon_stone"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "twilightmoonshine:moon_stone"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "twilightmoonshine:moon_stone"
+      }
+    ]
+  }
+}

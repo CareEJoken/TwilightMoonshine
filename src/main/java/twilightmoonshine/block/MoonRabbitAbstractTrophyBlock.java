@@ -3,9 +3,9 @@ package twilightmoonshine.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import twilightmoonshine.TwilightMoonshine;
 import twilightmoonshine.block.entity.MoonRabbitTrophyBlockEntity;
 
@@ -40,6 +42,7 @@ public abstract class MoonRabbitAbstractTrophyBlock extends BaseEntityBlock {
             if (flag != state.getValue(POWERED)) {
                 if (flag) {
                     this.playSound(level, pos);
+                    this.createParticle(level, pos);
                 }
                 level.setBlockAndUpdate(pos, state.setValue(POWERED, flag));
             }
@@ -49,10 +52,13 @@ public abstract class MoonRabbitAbstractTrophyBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         this.playSound(level, pos);
-        if (level.isClientSide()) {
-            this.createParticle(level, pos);
-        }
+        this.createParticle(level, pos);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
     }
 
     @Override
@@ -78,14 +84,17 @@ public abstract class MoonRabbitAbstractTrophyBlock extends BaseEntityBlock {
         }
     }
 
-    /** 客户端冒出 10 个月亮蓝魔法粒子。 */
+    /** 服务端广播 10 个月亮蓝魔法粒子。 */
     public void createParticle(Level level, BlockPos pos) {
-        for (int p = 0; p < 10; p++) {
-            level.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.55F, 0.75F, 1.0F),
-                pos.getX() + 0.5D + (level.getRandom().nextDouble() - 0.5D),
-                pos.getY() + 0.5D + (level.getRandom().nextDouble() - 0.5D),
-                pos.getZ() + 0.5D + (level.getRandom().nextDouble() - 0.5D),
-                0.0D, 0.0D, 0.0D);
+        if (level instanceof ServerLevel serverLevel) {
+            ColorParticleOption particle = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.55F, 0.75F, 1.0F);
+            for (int p = 0; p < 10; p++) {
+                serverLevel.sendParticles(particle,
+                    pos.getX() + 0.5D + (serverLevel.getRandom().nextDouble() - 0.5D),
+                    pos.getY() + 0.5D + (serverLevel.getRandom().nextDouble() - 0.5D),
+                    pos.getZ() + 0.5D + (serverLevel.getRandom().nextDouble() - 0.5D),
+                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+            }
         }
     }
 

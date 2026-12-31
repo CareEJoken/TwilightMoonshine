@@ -184,7 +184,7 @@ public class ProceduralQuestIslandPiece extends StructurePiece {
                 rabbit.setPersistenceRequired();
                 rabbit.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos),
                     EntitySpawnReason.STRUCTURE, null);
-                level.getLevel().addFreshEntity(rabbit);
+                level.addFreshEntity(rabbit);
             }
         }
     }

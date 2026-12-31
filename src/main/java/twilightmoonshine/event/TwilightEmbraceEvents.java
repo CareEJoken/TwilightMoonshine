@@ -8,7 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -36,7 +36,7 @@ public class TwilightEmbraceEvents {
     private static final double CHARM_RANGE = 32.0;
     private static final double CHARM_RANGE_SQR = CHARM_RANGE * CHARM_RANGE;
     /** 跟随的距离平方阈值：比这个更近就不再靠近 */
-    private static final double FOLLOW_STOP_SQR = 6.0;
+    private static final double FOLLOW_STOP_SQR = 2.25;
     /** 生物 NBT 中"已被带效果玩家攻击过"的标记键 */
     private static final String AGGROED_KEY = "TwilightMoonshineAggroed";
 
@@ -76,9 +76,10 @@ public class TwilightEmbraceEvents {
         if (event.getEntity().level().isClientSide()) return;
 
         if (event.getNewAboutToBeSetTarget() instanceof Player player
-            && event.getEntity() instanceof Monster monster
-            && isTwilightMob(monster)
-            && !isAggroed(monster)
+            && event.getEntity() instanceof Mob mob
+            && mob instanceof Enemy
+            && isTwilightMob(mob)
+            && !isAggroed(mob)
             && player.hasEffect(TwilightMoonshine.TWILIGHT_EMBRACE)) {
             event.setNewAboutToBeSetTarget(null);
         }
@@ -94,7 +95,7 @@ public class TwilightEmbraceEvents {
         if (!event.getEffectInstance().getEffect().is(TwilightMoonshine.TWILIGHT_EMBRACE)) return;
 
         for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(CHARM_RANGE),
-            m -> isTwilightMob(m) && m instanceof Monster && !isAggroed(m) && m.getTarget() == player)) {
+            m -> isTwilightMob(m) && m instanceof Enemy && !isAggroed(m) && m.getTarget() == player)) {
             mob.setTarget(null);
         }
     }
@@ -109,13 +110,13 @@ public class TwilightEmbraceEvents {
      */
     @SubscribeEvent
     public static void onEntityTick(EntityTickEvent.Pre event) {
-        if (!(event.getEntity() instanceof Monster monster)) return;
-        if (monster.level().isClientSide() || !isTwilightMob(monster)) return;
+        if (!(event.getEntity() instanceof Mob mob) || !(mob instanceof Enemy)) return;
+        if (mob.level().isClientSide() || !isTwilightMob(mob)) return;
 
-        if (!isAggroed(monster)
-            && monster.getTarget() instanceof Player player
+        if (!isAggroed(mob)
+            && mob.getTarget() instanceof Player player
             && player.hasEffect(TwilightMoonshine.TWILIGHT_EMBRACE)) {
-            monster.setTarget(null);
+            mob.setTarget(null);
         }
     }
 

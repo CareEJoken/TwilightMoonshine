@@ -28,6 +28,19 @@ public class CreativeTabSetup {
         event.accept(TwilightMoonshine.MOON_STONE_STAIRS_ITEM.get());
         event.accept(TwilightMoonshine.MOON_STONE_SLAB_ITEM.get());
         event.accept(TwilightMoonshine.MOON_STONE_WALL_ITEM.get());
+        event.accept(TwilightMoonshine.MOON_ROCK_ITEM.get());
+        event.accept(TwilightMoonshine.MOON_ROCK_STAIRS_ITEM.get());
+        event.accept(TwilightMoonshine.MOON_ROCK_SLAB_ITEM.get());
+        event.accept(TwilightMoonshine.MOON_ROCK_WALL_ITEM.get());
+        event.accept(TwilightMoonshine.MOON_STONE_SWORD.get());
+        event.accept(TwilightMoonshine.MOON_STONE_PICKAXE.get());
+        event.accept(TwilightMoonshine.MOON_STONE_AXE.get());
+        event.accept(TwilightMoonshine.MOON_STONE_SHOVEL.get());
+        event.accept(TwilightMoonshine.MOON_STONE_HOE.get());
+        event.accept(TwilightMoonshine.MOON_STONE_HELMET.get());
+        event.accept(TwilightMoonshine.MOON_STONE_CHESTPLATE.get());
+        event.accept(TwilightMoonshine.MOON_STONE_LEGGINGS.get());
+        event.accept(TwilightMoonshine.MOON_STONE_BOOTS.get());
         event.accept(TwilightMoonshine.GLOW_ESSENCE.get());
         event.accept(TwilightMoonshine.TWILIGHT_PLANT_EXTRACT.get());
         event.accept(TwilightMoonshine.TWILIGHT_ALLOY.get());
@@ -39,9 +52,12 @@ public class CreativeTabSetup {
 
         // TODO 月之铃（未完成，临时禁用）：event.accept(TwilightMoonshine.MOON_BELL.get());
         event.accept(TwilightMoonshine.MOON_RABBIT_TROPHY.get());
+        event.accept(TwilightMoonshine.MUSHROOM_KING_TROPHY.get());
         event.accept(TwilightMoonshine.MOON_RABBIT_SPAWN_EGG.get());
+        event.accept(TwilightMoonshine.MUSHROOM_MONSTER_SPAWN_EGG.get());
+        event.accept(TwilightMoonshine.MUSHROOM_KING_SPAWN_EGG.get());
 
-        // 抗性药水 — 酿造配方已移除，物品保留
+        // 抗性药水 — 普通 + 延长 + 强效，含喷溅/滞留/药箭
         addPotionFamily(event,
             TwilightMoonshine.RESISTANCE_POTION,
             TwilightMoonshine.LONG_RESISTANCE_POTION,

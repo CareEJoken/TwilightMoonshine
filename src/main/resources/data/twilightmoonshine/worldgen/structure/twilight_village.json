@@ -1,0 +1,10 @@
+{
+  "type": "twilightmoonshine:twilight_village",
+  "biomes": [
+    "twilightforest:clearing"
+  ],
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "structure_icon": "twilightmoonshine:twilight_village",
+  "terrain_adaptation": "none"
+}

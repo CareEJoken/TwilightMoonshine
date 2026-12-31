@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "twilightmoonshine:moon_rock",
+  "result": {
+    "count": 2,
+    "id": "twilightmoonshine:moon_rock_slab"
+  }
+}

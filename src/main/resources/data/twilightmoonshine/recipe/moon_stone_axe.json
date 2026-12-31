@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "twilightmoonshine:moon_stone_brick",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "##",
+    "#S",
+    " S"
+  ],
+  "result": {
+    "id": "twilightmoonshine:moon_stone_axe",
+    "count": 1
+  }
+}

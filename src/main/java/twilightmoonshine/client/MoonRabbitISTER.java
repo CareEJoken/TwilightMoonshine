@@ -20,11 +20,11 @@ public record MoonRabbitISTER(MoonRabbitTrophyModel model, boolean gui) implemen
         pose.pushPose();
         if (gui) {
             pose.translate(0.5F, 0.5F, 0.5F);
-            pose.mulPose(Axis.XP.rotationDegrees(30));
-            pose.mulPose(Axis.YN.rotationDegrees(Minecraft.getInstance().isPaused() ? -45 : ClientGameEvents.time % 360));
+            float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+            pose.mulPose(Axis.YN.rotationDegrees((ClientGameEvents.time + partialTick) % 360.0F));
             pose.translate(-0.5F, -0.25F, -0.5F);
         }
-        MoonRabbitTrophyRenderer.submit(null, 180, model, pose, collector, light, overlay);
+        MoonRabbitTrophyRenderer.submit(null, 180.0F, model, pose, collector, light, overlay, foil, null, outline);
         pose.popPose();
     }
 
@@ -32,9 +32,9 @@ public record MoonRabbitISTER(MoonRabbitTrophyModel model, boolean gui) implemen
     public void getExtents(Consumer<Vector3fc> output) {
         for (int corner = 0; corner < 8; corner++) {
             output.accept(new Vector3f(
-                (corner & 1) == 0 ? -0.5F : 1.5F,
-                (corner & 2) == 0 ? -0.5F : 1.5F,
-                (corner & 4) == 0 ? -0.5F : 1.5F));
+                (corner & 1) == 0 ? -0.25F : 1.25F,
+                (corner & 2) == 0 ? -0.25F : 1.25F,
+                (corner & 4) == 0 ? -0.25F : 1.25F));
         }
     }
 

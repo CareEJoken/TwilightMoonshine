@@ -27,10 +27,20 @@ public class MoonRabbitModel extends EntityModel<RabbitRenderState> {
     public void setupAnim(RabbitRenderState state) {
         super.setupAnim(state);
         float jump = (float) Math.sin(state.jumpCompletion * Math.PI);
-        for (String name : new String[]{"head", "left_ear", "right_ear", "nose"}) {
-            this.root.getChild(name).xRot = state.xRot * (float) Math.PI / 180.0F;
-            this.root.getChild(name).yRot = state.yRot * (float) Math.PI / 180.0F;
-        }
+        float headXRot = state.xRot * (float) Math.PI / 180.0F;
+        float headYRot = state.yRot * (float) Math.PI / 180.0F;
+        ModelPart head = this.root.getChild("head");
+        head.xRot = headXRot;
+        head.yRot = headYRot;
+        ModelPart nose = this.root.getChild("nose");
+        nose.xRot = headXRot;
+        nose.yRot = headYRot;
+        ModelPart rightEar = this.root.getChild("right_ear");
+        rightEar.xRot = headXRot;
+        rightEar.yRot = headYRot - 0.2618F;
+        ModelPart leftEar = this.root.getChild("left_ear");
+        leftEar.xRot = headXRot;
+        leftEar.yRot = headYRot + 0.2618F;
         for (String name : new String[]{"left_haunch", "right_haunch"}) {
             this.root.getChild(name).xRot = (jump * 50.0F - 21.0F) * (float) Math.PI / 180.0F;
         }

@@ -1,10 +1,12 @@
 package twilightmoonshine.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -31,16 +33,24 @@ public class MoonRabbitTrophyRenderer implements BlockEntityRenderer<MoonRabbitT
         state.yaw = state.facing == null ? 22.5F * block.getValue(MoonRabbitTrophyBlock.ROTATION) : state.facing.getOpposite().toYRot();
     }
     @Override public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        submit(state.facing, state.yaw, model, pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY);
+        submit(state.facing, state.yaw, model, pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY,
+            false, state.breakProgress, 0);
     }
     public static void submit(@Nullable Direction direction, float yaw, MoonRabbitTrophyModel model, PoseStack pose,
                               SubmitNodeCollector collector, int light, int overlay) {
+        submit(direction, yaw, model, pose, collector, light, overlay, false, null, 0);
+    }
+    public static void submit(@Nullable Direction direction, float yaw, MoonRabbitTrophyModel model, PoseStack pose,
+                              SubmitNodeCollector collector, int light, int overlay, boolean hasFoil,
+                              ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress, int outlineColor) {
         pose.pushPose();
-        if (direction == null) pose.translate(0.5F, 0, 0.5F);
-        else pose.translate(0.5F - direction.getStepX() * 0.249F, 0.25F, 0.5F - direction.getStepZ() * 0.249F);
-        pose.scale(-1, -1, 1); pose.scale(1.25F, 1.25F, 1.25F);
-        model.setupRotationsForTrophy(0, yaw, 0, 0);
-        collector.submitModelPart(model.head(), pose, net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(MoonRabbitRenderer.TEXTURE), light, overlay, null, -1, null);
+        if (direction == null) pose.translate(0.5F, 0.0F, 0.5F);
+        else pose.translate(0.5F - direction.getStepX() * 0.304F, 0.25F, 0.5F - direction.getStepZ() * 0.304F);
+        pose.scale(-1.0F, -1.0F, 1.0F);
+        pose.scale(1.25F, 1.25F, 1.25F);
+        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        collector.submitModelPart(model.head(), pose, RenderTypes.entityCutout(MoonRabbitRenderer.TEXTURE),
+            light, overlay, null, false, hasFoil, -1, breakProgress, outlineColor);
         pose.popPose();
     }
 }
