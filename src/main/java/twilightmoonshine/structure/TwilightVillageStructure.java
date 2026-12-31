@@ -43,10 +43,11 @@ public class TwilightVillageStructure extends LandmarkStructure {
         instance -> landmarkCodec(instance).apply(instance, TwilightVillageStructure::new)
     );
 
-    private static final int MAX_ROAD_RADIUS = 37;
-    private static final int MAX_BUILDING_RADIUS = 44;
+    private static final int MAX_ROAD_RADIUS = 44;
+    private static final int MAX_BUILDING_RADIUS = 50;
+    private static final int MAX_DOORWAY_RADIUS = 47;
     private static final int MAX_ROAD_DEPTH = 3;
-    private static final int MAX_STREET_SEGMENTS = 14;
+    private static final int MAX_STREET_SEGMENTS = 18;
 
     private record Rect2D(int minX, int minZ, int maxX, int maxZ) {
         boolean intersects(Rect2D other, int pad) {
@@ -149,6 +150,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
         List<Rect2D> occupiedBuildings = new ArrayList<>();
         occupiedBuildings.add(plazaRect);
         List<PlannedBuilding> placedBuildings = new ArrayList<>();
+        Set<Long> spurCells = new HashSet<>();
         List<Set<Long>> spurCellGroups = new ArrayList<>();
 
         List<FrontageCandidate> orderedFrontages = new ArrayList<>(frontagePool);
@@ -159,12 +161,22 @@ public class TwilightVillageStructure extends LandmarkStructure {
             return bucket;
         }));
 
+        List<BuildingType> unplaced = new ArrayList<>();
         for (BuildingType type : chosenBuildings) {
             int variant = drawVariant(type, variantDecks, random);
             VoxelBlueprint bp = TwilightVillageBlueprints.get(type, variant);
-            tryDockBuilding(context, centerX, plazaY, centerZ, random, type, variant, bp,
-                orderedFrontages, occupiedBuildings, allRoadCells, placedBuildings, spurCellGroups);
+            if (!tryDockBuilding(context, centerX, plazaY, centerZ, random, type, variant, bp, 2,
+                orderedFrontages, occupiedBuildings, allRoadCells, spurCells, placedBuildings, spurCellGroups)) {
+                unplaced.add(type);
+            }
         }
+        for (BuildingType type : unplaced) {
+            int variant = drawVariant(type, variantDecks, random);
+            VoxelBlueprint bp = TwilightVillageBlueprints.get(type, variant);
+            tryDockBuilding(context, centerX, plazaY, centerZ, random, type, variant, bp, 1,
+                orderedFrontages, occupiedBuildings, allRoadCells, spurCells, placedBuildings, spurCellGroups);
+        }
+        allRoadCells.addAll(spurCells);
 
         // Emit road & doorway spur pieces first so building doorsteps and foundations sit cleanly above paths
         for (Set<Long> group : roadPieceCellGroups) {
@@ -210,8 +222,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
             Direction dir = initialDirs.get(index);
             int startX = dir.getStepX() * 6;
             int startZ = dir.getStepZ() * 6;
-            int initialDepth = (index == 3 && random.nextBoolean()) ? 1 : 0;
-            queue.add(new StreetSocket(startX, startZ, dir, initialDepth));
+            queue.add(new StreetSocket(startX, startZ, dir, 0));
         }
 
         int segmentsBuilt = 0;
@@ -219,11 +230,11 @@ public class TwilightVillageStructure extends LandmarkStructure {
             StreetSocket socket = queue.poll();
             boolean canGrow = socket.depth() < MAX_ROAD_DEPTH
                 && segmentsBuilt < MAX_STREET_SEGMENTS
-                && Math.hypot(socket.x(), socket.z()) < MAX_ROAD_RADIUS - 5;
+                && Math.hypot(socket.x(), socket.z()) < MAX_ROAD_RADIUS - 4;
 
             if (!canGrow) {
                 Set<Long> termCells = new LinkedHashSet<>();
-                buildTerminator(socket.x(), socket.z(), socket.dir(), random, plazaRect, termCells, allRoadCells);
+                buildTerminator(socket.x(), socket.z(), socket.dir(), random, plazaRect, termCells, allRoadCells, frontagePool);
                 if (!termCells.isEmpty()) {
                     pieceGroups.add(termCells);
                 }
@@ -260,7 +271,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
                 }
             } else {
                 Set<Long> termCells = new LinkedHashSet<>();
-                buildTerminator(socket.x(), socket.z(), socket.dir(), random, plazaRect, termCells, allRoadCells);
+                buildTerminator(socket.x(), socket.z(), socket.dir(), random, plazaRect, termCells, allRoadCells, frontagePool);
                 if (!termCells.isEmpty()) {
                     pieceGroups.add(termCells);
                 }
@@ -301,7 +312,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
         for (int step = 0; step < length; step++) {
             int cx = socket.x() + dir.getStepX() * step;
             int cz = socket.z() + dir.getStepZ() * step;
-            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, step >= 3, plazaRect, existingRoads)) {
+            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, socket.x(), socket.z(), step >= 2, plazaRect, existingRoads)) {
                 break;
             }
             stampBand(cx, cz, right, 1, plazaRect, outCells);
@@ -338,7 +349,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
             int signedLat = lateral * shiftSign;
             int cx = socket.x() + dir.getStepX() * step + right.getStepX() * signedLat;
             int cz = socket.z() + dir.getStepZ() * step + right.getStepZ() * signedLat;
-            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, step >= 3, plazaRect, existingRoads)) {
+            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, socket.x(), socket.z(), step >= 2, plazaRect, existingRoads)) {
                 break;
             }
             if (signedLat != prevLateral) {
@@ -375,14 +386,14 @@ public class TwilightVillageStructure extends LandmarkStructure {
 
         int pivotX = socket.x() + dir1.getStepX() * leg1;
         int pivotZ = socket.z() + dir1.getStepZ() * leg1;
-        if (!isRoadCenterValid(context, centerX, plazaY, centerZ, pivotX, pivotZ, true, plazaRect, existingRoads)) {
+        if (!isRoadCenterValid(context, centerX, plazaY, centerZ, pivotX, pivotZ, socket.x(), socket.z(), true, plazaRect, existingRoads)) {
             return false;
         }
 
         for (int step = 0; step < leg1; step++) {
             int cx = socket.x() + dir1.getStepX() * step;
             int cz = socket.z() + dir1.getStepZ() * step;
-            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, step >= 3, plazaRect, existingRoads)) {
+            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, socket.x(), socket.z(), step >= 2, plazaRect, existingRoads)) {
                 return false;
             }
             stampBand(cx, cz, right1, 1, plazaRect, outCells);
@@ -409,7 +420,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
         for (int step = 1; step <= leg2; step++) {
             int cx = pivotX + dir2.getStepX() * step;
             int cz = pivotZ + dir2.getStepZ() * step;
-            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, true, plazaRect, existingRoads)) {
+            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, pivotX, pivotZ, step >= 2, plazaRect, existingRoads)) {
                 break;
             }
             stampBand(cx, cz, right2, 1, plazaRect, outCells);
@@ -444,7 +455,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
         for (int step = 0; step < length; step++) {
             int cx = socket.x() + dir.getStepX() * step;
             int cz = socket.z() + dir.getStepZ() * step;
-            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, step >= 3, plazaRect, existingRoads)) {
+            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, socket.x(), socket.z(), step >= 2, plazaRect, existingRoads)) {
                 break;
             }
             stampBand(cx, cz, right, 1, plazaRect, outCells);
@@ -462,7 +473,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
         for (int step = 1; step <= stubLen; step++) {
             int cx = jx + sideDir.getStepX() * step;
             int cz = jz + sideDir.getStepZ() * step;
-            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, step >= 3, plazaRect, existingRoads)) {
+            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, jx, jz, step >= 2, plazaRect, existingRoads)) {
                 break;
             }
             stampBand(cx, cz, sideRight, 1, plazaRect, outCells);
@@ -507,7 +518,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
         for (int step = 0; step < length; step++) {
             int cx = socket.x() + dir.getStepX() * step;
             int cz = socket.z() + dir.getStepZ() * step;
-            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, step >= 3, plazaRect, existingRoads)) {
+            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, socket.x(), socket.z(), step >= 2, plazaRect, existingRoads)) {
                 break;
             }
             stampBand(cx, cz, right, 1, plazaRect, outCells);
@@ -546,7 +557,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
         for (int step = 1; step <= 4; step++) {
             int cx = jx + sideDir.getStepX() * step;
             int cz = jz + sideDir.getStepZ() * step;
-            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, step >= 3, plazaRect, existingRoads)) {
+            if (!isRoadCenterValid(context, centerX, plazaY, centerZ, cx, cz, jx, jz, step >= 2, plazaRect, existingRoads)) {
                 break;
             }
             stampBand(cx, cz, sideRight, 1, plazaRect, outCells);
@@ -569,7 +580,8 @@ public class TwilightVillageStructure extends LandmarkStructure {
     }
 
     private static void buildTerminator(int startX, int startZ, Direction dir, RandomSource random,
-                                        Rect2D plazaRect, Set<Long> outCells, Set<Long> allRoadCells) {
+                                        Rect2D plazaRect, Set<Long> outCells, Set<Long> allRoadCells,
+                                        List<FrontageCandidate> frontages) {
         Direction right = dir.getClockWise();
         int lean = random.nextBoolean() ? 1 : -1;
         // Organic tapered dead-end (vanilla terminator_01 / terminator_04 style)
@@ -588,10 +600,16 @@ public class TwilightVillageStructure extends LandmarkStructure {
             addCellIfNotPlaza(x2, z2, plazaRect, outCells);
         }
         allRoadCells.addAll(outCells);
+        frontages.add(new FrontageCandidate(
+            startX + dir.getStepX() * 2,
+            startZ + dir.getStepZ() * 2,
+            dir.getOpposite(),
+            true
+        ));
     }
 
     private boolean isRoadCenterValid(GenerationContext context, int centerX, int plazaY, int centerZ,
-                                      int relX, int relZ, boolean checkRoadProximity,
+                                      int relX, int relZ, int originX, int originZ, boolean checkRoadProximity,
                                       Rect2D plazaRect, Set<Long> existingRoads) {
         if (plazaRect.contains(relX, relZ, 0)) return false;
         if (Math.hypot(relX, relZ) > MAX_ROAD_RADIUS) return false;
@@ -599,7 +617,10 @@ public class TwilightVillageStructure extends LandmarkStructure {
             for (int dx = -4; dx <= 4; dx++) {
                 for (int dz = -4; dz <= 4; dz++) {
                     if (Math.abs(dx) + Math.abs(dz) > 5) continue;
-                    if (existingRoads.contains(cellKey(relX + dx, relZ + dz))) {
+                    int nx = relX + dx;
+                    int nz = relZ + dz;
+                    if (Math.abs(nx - originX) <= 2 && Math.abs(nz - originZ) <= 2) continue;
+                    if (existingRoads.contains(cellKey(nx, nz))) {
                         return false;
                     }
                 }
@@ -641,113 +662,116 @@ public class TwilightVillageStructure extends LandmarkStructure {
         decors.add(leftSlot);
     }
 
-    private void tryDockBuilding(GenerationContext context, int centerX, int plazaY, int centerZ,
-                                 RandomSource random, BuildingType type, int variant, VoxelBlueprint bp,
-                                 List<FrontageCandidate> frontages, List<Rect2D> occupied,
-                                 Set<Long> allRoadCells, List<PlannedBuilding> placedBuildings,
-                                 List<Set<Long>> spurGroups) {
+    private boolean tryDockBuilding(GenerationContext context, int centerX, int plazaY, int centerZ,
+                                    RandomSource random, BuildingType type, int variant, VoxelBlueprint bp,
+                                    int buildingPad, List<FrontageCandidate> frontages, List<Rect2D> occupied,
+                                    Set<Long> streetCells, Set<Long> spurCells, List<PlannedBuilding> placedBuildings,
+                                    List<Set<Long>> spurGroups) {
+        int[] setbackOrder = random.nextBoolean() ? new int[]{0, 1, 2} : new int[]{1, 0, 2};
+        int[] lateralOffsets = {0, 2, -2};
         for (FrontageCandidate slot : frontages) {
             Rotation rot = rotationFacing(slot.faceTowardRoad());
             int rotW = bp.rotatedWidth(rot);
             int rotD = bp.rotatedDepth(rot);
-            int setback = 1 + random.nextInt(3);
             Direction awayFromRoad = slot.faceTowardRoad().getOpposite();
+            Direction alongRoad = slot.faceTowardRoad().getClockWise();
 
-            int frontX = slot.edgeX() + awayFromRoad.getStepX() * setback;
-            int frontZ = slot.edgeZ() + awayFromRoad.getStepZ() * setback;
+            for (int setback : setbackOrder) {
+                for (int lateral : lateralOffsets) {
+                    int frontX = slot.edgeX() + awayFromRoad.getStepX() * setback + alongRoad.getStepX() * lateral;
+                    int frontZ = slot.edgeZ() + awayFromRoad.getStepZ() * setback + alongRoad.getStepZ() * lateral;
 
-            int relMinX;
-            int relMinZ;
-            int doorWorldRelX;
-            int doorWorldRelZ;
+                    int relMinX;
+                    int relMinZ;
+                    int doorWorldRelX;
+                    int doorWorldRelZ;
 
-            switch (rot) {
-                case CLOCKWISE_180 -> {
-                    // Door faces NORTH (-Z), local front edge is minZ
-                    relMinX = frontX - (bp.width - 1 - bp.doorLocalX);
-                    relMinZ = frontZ;
-                    doorWorldRelX = frontX;
-                    doorWorldRelZ = relMinZ - 1;
-                }
-                case CLOCKWISE_90 -> {
-                    // Door faces WEST (-X), local front edge is minX
-                    relMinX = frontX;
-                    relMinZ = frontZ - bp.doorLocalX;
-                    doorWorldRelX = relMinX - 1;
-                    doorWorldRelZ = frontZ;
-                }
-                case COUNTERCLOCKWISE_90 -> {
-                    // Door faces EAST (+X), local front edge is maxX
-                    relMinX = frontX - rotW + 1;
-                    relMinZ = frontZ - (bp.width - 1 - bp.doorLocalX);
-                    doorWorldRelX = frontX + 1;
-                    doorWorldRelZ = frontZ;
-                }
-                default -> {
-                    // Rotation.NONE: Door faces SOUTH (+Z), local front edge is maxZ
-                    relMinX = frontX - bp.doorLocalX;
-                    relMinZ = frontZ - rotD + 1;
-                    doorWorldRelX = frontX;
-                    doorWorldRelZ = frontZ + 1;
-                }
-            }
-
-            Rect2D rect = new Rect2D(relMinX, relMinZ, relMinX + rotW - 1, relMinZ + rotD - 1);
-            double centerDist = Math.hypot(relMinX + rotW * 0.5, relMinZ + rotD * 0.5);
-            if (centerDist > MAX_BUILDING_RADIUS) continue;
-
-            boolean collides = false;
-            for (Rect2D existing : occupied) {
-                if (rect.intersects(existing, 3)) {
-                    collides = true;
-                    break;
-                }
-            }
-            if (collides) continue;
-
-            // Keep building footprint clear of street cells
-            for (int rx = rect.minX() - 1; rx <= rect.maxX() + 1 && !collides; rx++) {
-                for (int rz = rect.minZ() - 1; rz <= rect.maxZ() + 1; rz++) {
-                    if (allRoadCells.contains(cellKey(rx, rz))) {
-                        collides = true;
-                        break;
+                    switch (rot) {
+                        case CLOCKWISE_180 -> {
+                            relMinX = frontX - (bp.width - 1 - bp.doorLocalX);
+                            relMinZ = frontZ;
+                            doorWorldRelX = frontX;
+                            doorWorldRelZ = relMinZ - 1;
+                        }
+                        case CLOCKWISE_90 -> {
+                            relMinX = frontX;
+                            relMinZ = frontZ - bp.doorLocalX;
+                            doorWorldRelX = relMinX - 1;
+                            doorWorldRelZ = frontZ;
+                        }
+                        case COUNTERCLOCKWISE_90 -> {
+                            relMinX = frontX - rotW + 1;
+                            relMinZ = frontZ - (bp.width - 1 - bp.doorLocalX);
+                            doorWorldRelX = frontX + 1;
+                            doorWorldRelZ = frontZ;
+                        }
+                        default -> {
+                            relMinX = frontX - bp.doorLocalX;
+                            relMinZ = frontZ - rotD + 1;
+                            doorWorldRelX = frontX;
+                            doorWorldRelZ = frontZ + 1;
+                        }
                     }
+
+                    Rect2D rect = new Rect2D(relMinX, relMinZ, relMinX + rotW - 1, relMinZ + rotD - 1);
+                    double centerDist = Math.hypot(relMinX + rotW * 0.5, relMinZ + rotD * 0.5);
+                    if (centerDist > MAX_BUILDING_RADIUS) continue;
+                    if (Math.hypot(doorWorldRelX, doorWorldRelZ) > MAX_DOORWAY_RADIUS) continue;
+
+                    boolean collides = false;
+                    for (Rect2D existing : occupied) {
+                        if (rect.intersects(existing, buildingPad)) {
+                            collides = true;
+                            break;
+                        }
+                    }
+                    if (collides) continue;
+
+                    for (int rx = rect.minX(); rx <= rect.maxX() && !collides; rx++) {
+                        for (int rz = rect.minZ(); rz <= rect.maxZ(); rz++) {
+                            long key = cellKey(rx, rz);
+                            if (streetCells.contains(key) || spurCells.contains(key)) {
+                                collides = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (collides) continue;
+
+                    int wx = centerX + rect.minX();
+                    int wz = centerZ + rect.minZ();
+                    int midX = wx + rotW / 2;
+                    int midZ = wz + rotD / 2;
+                    int midY = surfaceY(context, midX, midZ);
+                    if (!isDryLand(context, midX, midZ, midY) || Math.abs(midY - plazaY) > 7) {
+                        continue;
+                    }
+
+                    int lotY = averageFootprintY(context, wx, wz, rotW, rotD);
+                    lotY = Math.max(plazaY - 5, Math.min(plazaY + 5, lotY));
+
+                    occupied.add(rect);
+                    placedBuildings.add(new PlannedBuilding(type, variant, wx, lotY, wz, rot));
+
+                    Set<Long> spur = new LinkedHashSet<>();
+                    Direction toRoad = slot.faceTowardRoad();
+                    Direction perp = toRoad.getClockWise();
+                    for (int s = 0; s <= setback + 1; s++) {
+                        int sx = doorWorldRelX + toRoad.getStepX() * s;
+                        int sz = doorWorldRelZ + toRoad.getStepZ() * s;
+                        spur.add(cellKey(sx, sz));
+                        spur.add(cellKey(sx + perp.getStepX(), sz + perp.getStepZ()));
+                        if (s > 0) {
+                            spur.add(cellKey(sx - perp.getStepX(), sz - perp.getStepZ()));
+                        }
+                    }
+                    spurCells.addAll(spur);
+                    spurGroups.add(spur);
+                    return true;
                 }
             }
-            if (collides) continue;
-
-            int wx = centerX + rect.minX();
-            int wz = centerZ + rect.minZ();
-            int midX = wx + rotW / 2;
-            int midZ = wz + rotD / 2;
-            int midY = surfaceY(context, midX, midZ);
-            if (!isDryLand(context, midX, midZ, midY) || Math.abs(midY - plazaY) > 7) {
-                continue;
-            }
-
-            int lotY = averageFootprintY(context, wx, wz, rotW, rotD);
-            lotY = Math.max(plazaY - 5, Math.min(plazaY + 5, lotY));
-
-            occupied.add(rect);
-            placedBuildings.add(new PlannedBuilding(type, variant, wx, lotY, wz, rot));
-
-            // Add short organic doorway connector path back to the street edge
-            Set<Long> spur = new LinkedHashSet<>();
-            Direction toRoad = slot.faceTowardRoad();
-            Direction perp = toRoad.getClockWise();
-            for (int s = 0; s <= setback + 1; s++) {
-                int sx = doorWorldRelX + toRoad.getStepX() * s;
-                int sz = doorWorldRelZ + toRoad.getStepZ() * s;
-                spur.add(cellKey(sx, sz));
-                spur.add(cellKey(sx + perp.getStepX(), sz + perp.getStepZ()));
-                if (s > 0) {
-                    spur.add(cellKey(sx - perp.getStepX(), sz - perp.getStepZ()));
-                }
-            }
-            allRoadCells.addAll(spur);
-            spurGroups.add(spur);
-            return;
         }
+        return false;
     }
 
     private void placeRoadsideDecorations(StructurePiecesBuilder builder, GenerationContext context,
@@ -763,8 +787,8 @@ public class TwilightVillageStructure extends LandmarkStructure {
         List<int[]> placedLampPositions = new ArrayList<>();
         int lampsPlaced = 0;
         int propsPlaced = 0;
-        int targetLamps = 7 + random.nextInt(3);
-        int targetProps = 11 + random.nextInt(4);
+        int targetLamps = 9 + random.nextInt(4);
+        int targetProps = 13 + random.nextInt(5);
 
         DecorType[] propDeck = {
             DecorType.HAY_PILE,
@@ -907,7 +931,7 @@ public class TwilightVillageStructure extends LandmarkStructure {
     }
 
     private static List<BuildingType> pickVillageRoster(RandomSource random) {
-        List<BuildingType> roster = new ArrayList<>(14);
+        List<BuildingType> roster = new ArrayList<>(18);
         roster.add(BuildingType.BIG_HOUSE);
 
         BuildingType civic = random.nextBoolean() ? BuildingType.LIBRARY : BuildingType.TEMPLE;
@@ -918,7 +942,9 @@ public class TwilightVillageStructure extends LandmarkStructure {
         };
         BuildingType smith = smithPool[random.nextInt(smithPool.length)];
 
-        List<BuildingType> inner = new ArrayList<>(List.of(civic, smith, BuildingType.MEDIUM_HOUSE));
+        List<BuildingType> inner = new ArrayList<>(List.of(
+            civic, smith, BuildingType.MEDIUM_HOUSE, BuildingType.MEDIUM_HOUSE
+        ));
         shuffleList(inner, random);
         roster.addAll(inner);
 
@@ -931,15 +957,15 @@ public class TwilightVillageStructure extends LandmarkStructure {
         }
         shuffleList(remaining, random);
 
-        // Ensure enough residential beds (1 big + 2 medium + 3 small = 10+ beds) to match villager population
-        List<BuildingType> outer = new ArrayList<>(10);
-        outer.add(BuildingType.MEDIUM_HOUSE);
+        List<BuildingType> outer = new ArrayList<>(13);
+        outer.add(BuildingType.SMALL_HOUSE);
         outer.add(BuildingType.SMALL_HOUSE);
         outer.add(BuildingType.SMALL_HOUSE);
         outer.add(BuildingType.SMALL_HOUSE);
         outer.add(BuildingType.FARM_PLOT);
+        outer.add(BuildingType.FARM_PLOT);
         outer.add(BuildingType.ANIMAL_PEN);
-        for (int index = 0; index < 4 && index < remaining.size(); index++) {
+        for (int index = 0; index < 6 && index < remaining.size(); index++) {
             outer.add(remaining.get(index));
         }
         shuffleList(outer, random);
