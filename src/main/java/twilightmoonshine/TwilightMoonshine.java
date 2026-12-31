@@ -1,7 +1,7 @@
 package twilightmoonshine;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -18,11 +18,9 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.alchemy.Potion;
@@ -87,13 +85,13 @@ public class TwilightMoonshine {
     public static final DeferredHolder<MapDecorationType, MapDecorationType> MUSHROOM_TOWER =
         MAP_DECORATIONS.register("mushroom_tower", () -> new MapDecorationType(
             Identifier.fromNamespaceAndPath(MODID, "mushroom_tower"),
-            true, -1, false, true
+            true, true
         ));
 
     public static final DeferredHolder<MapDecorationType, MapDecorationType> TWILIGHT_VILLAGE =
         MAP_DECORATIONS.register("twilight_village", () -> new MapDecorationType(
             Identifier.fromNamespaceAndPath(MODID, "twilight_village"),
-            true, -1, false, true
+            true, true
         ));
 
     // --- Structure types ---
@@ -158,16 +156,16 @@ public class TwilightMoonshine {
         DeferredRegister.create(Registries.BLOCK, MODID);
 
     public static final DeferredHolder<Block, MoonRabbitTrophyBlock> MOON_RABBIT_TROPHY_BLOCK =
-        BLOCKS.register("moon_rabbit_trophy", () -> new MoonRabbitTrophyBlock(blockProperties("moon_rabbit_trophy").instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+        BLOCKS.register("moon_rabbit_trophy", () -> new MoonRabbitTrophyBlock(blockProperties("moon_rabbit_trophy").instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
     public static final DeferredHolder<Block, MoonRabbitTrophyWallBlock> MOON_RABBIT_WALL_TROPHY_BLOCK =
-        BLOCKS.register("moon_rabbit_wall_trophy", () -> new MoonRabbitTrophyWallBlock(blockProperties("moon_rabbit_wall_trophy").instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+        BLOCKS.register("moon_rabbit_wall_trophy", () -> new MoonRabbitTrophyWallBlock(blockProperties("moon_rabbit_wall_trophy").instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
     public static final DeferredHolder<Block, MushroomKingTrophyBlock> MUSHROOM_KING_TROPHY_BLOCK =
-        BLOCKS.register("mushroom_king_trophy", () -> new MushroomKingTrophyBlock(blockProperties("mushroom_king_trophy").instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+        BLOCKS.register("mushroom_king_trophy", () -> new MushroomKingTrophyBlock(blockProperties("mushroom_king_trophy").instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
     public static final DeferredHolder<Block, MushroomKingTrophyWallBlock> MUSHROOM_KING_WALL_TROPHY_BLOCK =
-        BLOCKS.register("mushroom_king_wall_trophy", () -> new MushroomKingTrophyWallBlock(blockProperties("mushroom_king_wall_trophy").instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+        BLOCKS.register("mushroom_king_wall_trophy", () -> new MushroomKingTrophyWallBlock(blockProperties("mushroom_king_wall_trophy").instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
     // --- Moon stone brick family（4 个月石砖合成一格的建筑方块，材质为暖白色版本）---
     public static final DeferredHolder<Block, Block> MOON_STONE =
@@ -305,11 +303,11 @@ public class TwilightMoonshine {
     public static final DeferredHolder<Item, MoonStoneAxeItem> MOON_STONE_AXE =
         ITEMS.register("moon_stone_axe", () -> new MoonStoneAxeItem(itemProperties("moon_stone_axe").rarity(Rarity.UNCOMMON)));
 
-    public static final DeferredHolder<Item, ShovelItem> MOON_STONE_SHOVEL =
-        ITEMS.register("moon_stone_shovel", () -> new ShovelItem(MoonStoneTools.MATERIAL, 1.5F, -3.0F, itemProperties("moon_stone_shovel").rarity(Rarity.UNCOMMON)));
+    public static final DeferredHolder<Item, Item> MOON_STONE_SHOVEL =
+        ITEMS.register("moon_stone_shovel", () -> new Item(itemProperties("moon_stone_shovel").shovel(MoonStoneTools.MATERIAL, 1.5F, -3.0F).rarity(Rarity.UNCOMMON)));
 
-    public static final DeferredHolder<Item, HoeItem> MOON_STONE_HOE =
-        ITEMS.register("moon_stone_hoe", () -> new HoeItem(MoonStoneTools.MATERIAL, -3.0F, 0.0F, itemProperties("moon_stone_hoe").rarity(Rarity.UNCOMMON)));
+    public static final DeferredHolder<Item, Item> MOON_STONE_HOE =
+        ITEMS.register("moon_stone_hoe", () -> new Item(itemProperties("moon_stone_hoe").hoe(MoonStoneTools.MATERIAL, -3.0F, 0.0F).rarity(Rarity.UNCOMMON)));
 
     // --- Moon stone armor（月石盔甲四件套，使用月石砖/月石锭合成）---
     public static final DeferredHolder<Item, MoonStoneArmorItem> MOON_STONE_HELMET =
@@ -536,7 +534,7 @@ public class TwilightMoonshine {
             Identifier.fromNamespaceAndPath(MODID, id)));
     }
     public TwilightMoonshine(IEventBus modEventBus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        container.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
 
         MAP_DECORATIONS.register(modEventBus);
         STRUCTURE_TYPES.register(modEventBus);

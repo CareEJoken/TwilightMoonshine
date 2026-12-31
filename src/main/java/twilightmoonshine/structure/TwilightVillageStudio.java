@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -211,7 +212,7 @@ public final class TwilightVillageStudio {
 
     public static List<StudioPlot> buildStudioShowcase(ServerLevel level, Path manifestPath) {
         List<StudioPlot> plots = computeLayout();
-        StructureTemplateManager templateManager = level.getStructureManager();
+        StructureTemplateManager templateManager = level.getStructureTemplateManager();
 
         for (StudioPlot plot : plots) {
             placePlot(level, templateManager, plot);
@@ -301,7 +302,7 @@ public final class TwilightVillageStudio {
 
         // Subtle 1-block-outside footprint border at y = 0
         BlockState edge = Blocks.SMOOTH_STONE.defaultBlockState();
-        BlockState corner = Blocks.YELLOW_TERRACOTTA.defaultBlockState();
+        BlockState corner = Blocks.DYED_TERRACOTTA.yellow().defaultBlockState();
         for (int lx = -1; lx <= w; lx++) {
             boolean isCorner = (lx == -1 || lx == w);
             level.setBlock(new BlockPos(x0 + lx, y0, z0 - 1), isCorner ? corner : edge, Block.UPDATE_CLIENTS);
@@ -322,14 +323,14 @@ public final class TwilightVillageStudio {
             Block.UPDATE_ALL
         );
         if (level.getBlockEntity(signPos) instanceof SignBlockEntity signBe) {
-            SignText front = new SignText()
-                .setColor(DyeColor.BLACK)
-                .setHasGlowingText(true)
-                .setMessage(0, Component.literal(chineseName(plot.type())))
-                .setMessage(1, Component.literal(plot.id()))
-                .setMessage(2, Component.literal(w + "x" + h + "x" + d + " #" + plot.variant()))
-                .setMessage(3, Component.literal("黄框内编辑(朝南)"));
-            signBe.setText(front, true);
+            List<Component> lines = List.of(
+                Component.literal(chineseName(plot.type())),
+                Component.literal(plot.id()),
+                Component.literal(w + "x" + h + "x" + d + " #" + plot.variant()),
+                Component.literal("黄框内编辑(朝南)")
+            );
+            SignText front = new SignText(lines, lines, DyeColor.BLACK, true);
+            signBe.setText(front, SignTextSlot.FRONT);
             signBe.setWaxed(true);
             signBe.setChanged();
         }

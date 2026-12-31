@@ -4,11 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
  * 处方判据触发器：玩家"学会"了一份秘密配方（RecipeKnowledge.grant 成功后触发）。
@@ -26,11 +26,11 @@ public class RecipeLearnedTrigger extends SimpleCriterionTrigger<RecipeLearnedTr
         this.trigger(player, instance -> instance.matches(recipe));
     }
 
-    public record TriggerInstance(Optional<ContextAwarePredicate> player, List<Identifier> recipes)
+    public record TriggerInstance(Optional<Holder<LootItemCondition>> player, List<Identifier> recipes)
         implements SimpleCriterionTrigger.SimpleInstance {
 
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+            LootItemCondition.CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
             Identifier.CODEC.listOf().fieldOf("recipes").forGetter(TriggerInstance::recipes)
         ).apply(instance, TriggerInstance::new));
 

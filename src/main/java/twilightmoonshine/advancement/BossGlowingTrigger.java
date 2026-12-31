@@ -3,11 +3,11 @@ package twilightmoonshine.advancement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.advancements.criterion.ContextAwarePredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
  * 暮色岗哨守卫：某只暮色 Boss 获得发光效果时触发。
@@ -26,10 +26,10 @@ public class BossGlowingTrigger extends SimpleCriterionTrigger<BossGlowingTrigge
         this.trigger(player, instance -> instance.matches(boss));
     }
 
-    public record TriggerInstance(Optional<ContextAwarePredicate> player, Identifier boss)
+    public record TriggerInstance(Optional<Holder<LootItemCondition>> player, Identifier boss)
         implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
+            LootItemCondition.CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
             Identifier.CODEC.fieldOf("boss").forGetter(TriggerInstance::boss)
         ).apply(instance, TriggerInstance::new));
 

@@ -59,7 +59,7 @@ public class QuestIslandPiece extends StructurePiece {
                              ChunkGenerator generator, RandomSource random,
                              BoundingBox structureBoundingBox, ChunkPos chunkPos, BlockPos pos) {
 
-        StructureTemplateManager templateManager = level.getLevel().getStructureManager();
+        StructureTemplateManager templateManager = level.getLevel().getStructureTemplateManager();
         StructureTemplate template = templateManager.getOrCreate(TEMPLATE_LOC);
         BlockPos placementPos = new BlockPos(centerX - 8, structureY - 5, centerZ - 7);
 

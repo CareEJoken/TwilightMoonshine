@@ -372,9 +372,8 @@ public class TwilightVillageStructure extends LandmarkStructure {
     }
 
     private static Holder<Biome> sampleBiome(GenerationContext context, int x, int y, int z) {
-        return context.biomeSource().getNoiseBiome(
-            QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z),
-            context.randomState().sampler());
+        return context.biomeResolver().getNoiseBiome(
+            QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
     }
 
     private static boolean isClearing(GenerationContext context, int x, int y, int z) {

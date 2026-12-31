@@ -1,11 +1,9 @@
 package twilightmoonshine.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -22,17 +20,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class MoonRabbitTrophyBlock extends MoonRabbitAbstractTrophyBlock {
 
     public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
-    public static final MapCodec<MoonRabbitTrophyBlock> CODEC = simpleCodec(MoonRabbitTrophyBlock::new);
     protected static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 8.0D, 12.0D);
 
     public MoonRabbitTrophyBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(ROTATION, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

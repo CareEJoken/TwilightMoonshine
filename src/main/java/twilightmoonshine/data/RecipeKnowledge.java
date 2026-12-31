@@ -7,6 +7,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -73,7 +74,7 @@ public final class RecipeKnowledge {
         SecretPageItem.bindRecipe(page, recipe);
         // 背包放不下时掉在玩家脚边，保证给到
         if (!player.getInventory().add(page)) {
-            player.drop(page, false);
+            player.drop(page, false, Prediction.SERVER_ONLY);
         }
         return true;
     }

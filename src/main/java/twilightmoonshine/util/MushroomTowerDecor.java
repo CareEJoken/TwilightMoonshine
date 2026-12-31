@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -143,10 +144,10 @@ public final class MushroomTowerDecor {
 					mobType = TwilightMoonshine.MUSHROOM_MONSTER.get();
 				} else {
 					mobType = switch (rand.nextInt(4)) {
-						case 3 -> EntityType.CAVE_SPIDER;
+						case 3 -> EntityTypes.CAVE_SPIDER;
 						case 2 -> TFEntities.SWARM_SPIDER.get();
 						case 1 -> TFEntities.HEDGE_SPIDER.get();
-						default -> EntityType.SPIDER;
+						default -> EntityTypes.SPIDER;
 					};
 				}
 				safePlace(access, world, sbb, STEM_FULL, c, floor + 1, c, c, hollow, floor, ladderX, ladderZ, openings);
@@ -272,8 +273,8 @@ public final class MushroomTowerDecor {
 										  int c, int hollow, int k, int floor, int size, int theme,
 										  boolean isSpawnerFloor, boolean isBossFloor, int ladderX, int ladderZ,
 										  List<BlockPos> openings, RandomSource rand) {
-		BlockState redCarpet = Blocks.RED_CARPET.defaultBlockState();
-		BlockState brownCarpet = Blocks.BROWN_CARPET.defaultBlockState();
+		BlockState redCarpet = Blocks.CARPET.red().defaultBlockState();
+		BlockState brownCarpet = Blocks.CARPET.brown().defaultBlockState();
 		BlockState mossCarpet = Blocks.MOSS_CARPET.defaultBlockState();
 		BlockState mushgloom = TFBlocks.MUSHGLOOM.value().defaultBlockState();
 		BlockState spruceSlabTop = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
@@ -835,7 +836,7 @@ public final class MushroomTowerDecor {
 	private static boolean isPinnacleBossTower(StructurePiece piece, StructureManager manager, ChunkPos chunkPos) {
 		if (!(piece instanceof MushroomTowerMainComponent)) return false;
 		BoundingBox targetBox = piece.getBoundingBox();
-		for (StructureStart start : manager.startsForStructure(chunkPos, s -> s instanceof MushroomTowerStructure)) {
+		for (StructureStart start : manager.startsForStructure(chunkPos.x(), chunkPos.z(), s -> s instanceof MushroomTowerStructure)) {
 			if (!start.isValid()) continue;
 			boolean containsPiece = false;
 			StructurePiece best = null;

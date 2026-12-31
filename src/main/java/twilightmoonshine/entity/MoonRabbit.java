@@ -285,7 +285,7 @@ public class MoonRabbit extends Rabbit {
 
     private static void giveOrDrop(ServerPlayer player, ItemStack reward) {
         if (!player.getInventory().add(reward) && !reward.isEmpty()) {
-            player.drop(reward, false);
+            player.drop(reward, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
     }
 
@@ -429,7 +429,7 @@ public class MoonRabbit extends Rabbit {
 
     // 没有幼年形态
     @Override
-    public boolean isBaby() {
+    protected boolean canBeABaby() {
         return false;
     }
 

@@ -7,7 +7,7 @@ license = "MIT"
     version = "${file.jarVersion}"
     displayName = "The Twilight Moonshine"
     authors = ["CareEJoken"]
-    description = "Tweaks and content for Twilight Forest: the moon rabbit and moonshine brewing, moon stone construction materials, re-enabled Mushroom Tower and Quest Island generation, new potion effects, and the sunset beetle band. Requires Twilight Forest 4.9.3850+"
+    description = "Tweaks and content for Twilight Forest: the moon rabbit and moonshine brewing, moon stone construction materials, re-enabled Mushroom Tower and Quest Island generation, new potion effects, and the sunset beetle band. Requires Twilight Forest 4.11.4066+"
     credits = "Built on Twilight Forest by Team Twilight, licensed under LGPLv3 (see LICENSE)."
     logoFile = "pack.png"
     displayURL = "https://legacy.curseforge.com/minecraft/mc-mods/the-twilight-moonshine"
@@ -18,20 +18,20 @@ license = "MIT"
 [[dependencies.twilightmoonshine]]
     modId = "neoforge"
     type = "required"
-    versionRange = "[26.1.2.112,26.2)"
+    versionRange = "[26.3.0.100,26.4)"
     ordering = "NONE"
     side = "BOTH"
 
 [[dependencies.twilightmoonshine]]
     modId = "minecraft"
     type = "required"
-    versionRange = "[26.1.2]"
+    versionRange = "[26.3]"
     ordering = "NONE"
     side = "BOTH"
 
 [[dependencies.twilightmoonshine]]
     modId = "twilightforest"
     type = "required"
-    versionRange = "[4.9.3850,4.10)"
+    versionRange = "[4.11.4066,4.12)"
     ordering = "AFTER"
     side = "BOTH"

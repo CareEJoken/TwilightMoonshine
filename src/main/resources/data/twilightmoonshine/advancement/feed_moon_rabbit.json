@@ -4,7 +4,11 @@
     "feed_moon_rabbit": {
       "conditions": {
         "entity": {
-          "type": "twilightmoonshine:moon_rabbit"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "twilightmoonshine:moon_rabbit"
+          }
         },
         "item": {
           "items": [

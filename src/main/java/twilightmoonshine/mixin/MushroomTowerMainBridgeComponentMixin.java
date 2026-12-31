@@ -4,7 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,7 +29,7 @@ public abstract class MushroomTowerMainBridgeComponentMixin {
 	@Inject(method = "makeTowerWing", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
 		target = "Ltwilightforest/world/components/structures/mushroomtower/MushroomTowerMainBridgeComponent;addOpening(IIILnet/minecraft/world/level/block/Rotation;)V"),
 		locals = LocalCapture.CAPTURE_FAILHARD)
-	private void twilightmoonshine$alignEntryDoor(StructurePieceAccessor list, RandomSource rand, int index, int x, int y, int z,
+	private void twilightmoonshine$alignEntryDoor(StructurePiecesBuilder list, RandomSource rand, int index, int x, int y, int z,
 												  int wingSize, int wingHeight, Rotation rotation, CallbackInfoReturnable<Boolean> cir,
 												  Direction direction, int[] dx, MushroomTowerMainComponent wing) {
 		MushroomTowerDoors.alignEntryDoor((StructurePiece) (Object) this,

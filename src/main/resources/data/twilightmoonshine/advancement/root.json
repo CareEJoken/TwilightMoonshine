@@ -9,7 +9,7 @@
     "description": {
       "translate": "advancement.twilightmoonshine.root.desc"
     },
-    "background": "minecraft:textures/block/obsidian.png",
+    "background": "minecraft:block/obsidian",
     "show_toast": true,
     "announce_to_chat": false
   },
@@ -18,8 +18,12 @@
       "trigger": "minecraft:location",
       "conditions": {
         "player": {
-          "location": {
-            "biomes": "twilightforest:lake"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "twilightforest:lake"
+            }
           }
         }
       }

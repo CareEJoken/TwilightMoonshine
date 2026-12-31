@@ -48,9 +48,13 @@ public class MoonRabbitTrophyRenderer implements BlockEntityRenderer<MoonRabbitT
         else pose.translate(0.5F - direction.getStepX() * 0.304F, 0.25F, 0.5F - direction.getStepZ() * 0.304F);
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.scale(1.25F, 1.25F, 1.25F);
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        pose.rotate(Axis.YP.rotationDegrees(yaw));
         collector.submitModelPart(model.head(), pose, RenderTypes.entityCutout(MoonRabbitRenderer.TEXTURE),
-            light, overlay, null, false, hasFoil, -1, breakProgress, outlineColor);
+            light, overlay, null, -1, outlineColor);
+        if (breakProgress != null) {
+            collector.submitCrumblingOverlay(model.head(), pose, RenderTypes.entityCutout(MoonRabbitRenderer.TEXTURE),
+                light, overlay, -1, breakProgress);
+        }
         pose.popPose();
     }
 }

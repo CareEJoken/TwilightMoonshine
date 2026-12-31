@@ -176,7 +176,7 @@ final class TwilightVillageResidentialVariants {
         bp.set(7, 1, 6, flower(0));
         bp.set(1, 1, 6, flower(2));
 
-        bp.setBed(3, 1, 3, Blocks.LIME_BED, Direction.NORTH);
+        bp.setBed(3, 1, 3, Blocks.BED.lime(), Direction.NORTH);
         bp.setChest(5, 1, 2, TFBlocks.TWILIGHT_OAK_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.set(5, 1, 4, Blocks.CRAFTING_TABLE.defaultBlockState());
         bp.set(4, 5, 3, hangingLantern());
@@ -207,7 +207,7 @@ final class TwilightVillageResidentialVariants {
         bp.placeBush(1, 1, 5, false);
         bp.set(2, 1, 6, flower(0));
 
-        bp.setBed(5, 1, 3, Blocks.BROWN_BED, Direction.NORTH);
+        bp.setBed(5, 1, 3, Blocks.BED.brown(), Direction.NORTH);
         bp.setChest(3, 1, 2, TFBlocks.CANOPY_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.set(3, 1, 4, Blocks.CRAFTING_TABLE.defaultBlockState());
         bp.placeCeilingLantern(4, 4, 3);
@@ -249,8 +249,8 @@ final class TwilightVillageResidentialVariants {
         bp.set(8, 3, 7, fireflyJar());
         bp.placeFirewoodPile(9, 1, 2, 2, Direction.Axis.Z);
 
-        bp.setBed(2, 1, 6, Blocks.GREEN_BED, Direction.NORTH);
-        bp.setBed(7, 1, 3, Blocks.WHITE_BED, Direction.NORTH);
+        bp.setBed(2, 1, 6, Blocks.BED.green(), Direction.NORTH);
+        bp.setBed(7, 1, 3, Blocks.BED.white(), Direction.NORTH);
         bp.setChest(4, 1, 2, TFBlocks.TWILIGHT_OAK_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.set(5, 1, 2, Blocks.CRAFTING_TABLE.defaultBlockState());
         bp.set(4, 5, 3, hangingLantern());
@@ -286,8 +286,8 @@ final class TwilightVillageResidentialVariants {
         bp.placeBush(8, 1, 6, false);
         bp.set(2, 1, 7, flower(1));
 
-        bp.setBed(3, 1, 3, Blocks.LIME_BED, Direction.NORTH);
-        bp.setBed(6, 1, 3, Blocks.BROWN_BED, Direction.NORTH);
+        bp.setBed(3, 1, 3, Blocks.BED.lime(), Direction.NORTH);
+        bp.setBed(6, 1, 3, Blocks.BED.brown(), Direction.NORTH);
         bp.setChest(4, 1, 2, TFBlocks.CANOPY_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.set(5, 1, 2, Blocks.CRAFTING_TABLE.defaultBlockState());
         bp.placeCeilingLantern(4, 4, 4);
@@ -346,9 +346,9 @@ final class TwilightVillageResidentialVariants {
         bp.set(9, 0, 9, Blocks.GRASS_BLOCK.defaultBlockState());
         bp.set(9, 1, 9, flower(2));
 
-        bp.setBed(3, 1, 8, Blocks.GREEN_BED, Direction.NORTH);
-        bp.setBed(9, 1, 5, Blocks.LIME_BED, Direction.NORTH);
-        bp.setBed(4, 5, 7, Blocks.WHITE_BED, Direction.NORTH);
+        bp.setBed(3, 1, 8, Blocks.BED.green(), Direction.NORTH);
+        bp.setBed(9, 1, 5, Blocks.BED.lime(), Direction.NORTH);
+        bp.setBed(4, 5, 7, Blocks.BED.white(), Direction.NORTH);
         bp.setChest(3, 1, 5, TFBlocks.TWILIGHT_OAK_CHEST.get(), Direction.EAST, LOOT_HOUSE);
         bp.setChest(9, 5, 4, TFBlocks.CANOPY_CHEST.get(), Direction.WEST, LOOT_HOUSE);
         bp.set(3, 1, 6, Blocks.CRAFTING_TABLE.defaultBlockState());
@@ -428,9 +428,9 @@ final class TwilightVillageResidentialVariants {
         bp.placeBush(11, 1, 8, true);
         bp.set(11, 1, 6, flower(3));
 
-        bp.setBed(3, 1, 4, Blocks.GREEN_BED, Direction.NORTH);
-        bp.setBed(7, 1, 4, Blocks.BROWN_BED, Direction.NORTH);
-        bp.setBed(3, 5, 4, Blocks.LIME_BED, Direction.NORTH);
+        bp.setBed(3, 1, 4, Blocks.BED.green(), Direction.NORTH);
+        bp.setBed(7, 1, 4, Blocks.BED.brown(), Direction.NORTH);
+        bp.setBed(3, 5, 4, Blocks.BED.lime(), Direction.NORTH);
         bp.setChest(5, 1, 3, TFBlocks.CANOPY_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.setChest(7, 5, 3, TFBlocks.TWILIGHT_OAK_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.set(5, 3, 5, hangingLantern());

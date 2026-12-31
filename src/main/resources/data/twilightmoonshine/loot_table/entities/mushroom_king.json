@@ -16,12 +16,14 @@
         {
           "type": "minecraft:item",
           "name": "twilightmoonshine:moon_stone_brick",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 3, "max": 6 }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 6
             }
-          ]
+          }
         }
       ]
     },
@@ -31,12 +33,14 @@
         {
           "type": "minecraft:item",
           "name": "twilightmoonshine:moonshine",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 1, "max": 2 }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
             }
-          ]
+          }
         }
       ]
     },
@@ -46,12 +50,14 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:diamond",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 2, "max": 4 }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
             }
-          ]
+          }
         }
       ]
     },
@@ -61,12 +67,14 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:shroomlight",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 4, "max": 8 }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 8
             }
-          ]
+          }
         }
       ]
     },
@@ -76,12 +84,14 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:golden_apple",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 1, "max": 2 }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
             }
-          ]
+          }
         }
       ]
     },
@@ -91,12 +101,14 @@
         {
           "type": "minecraft:item",
           "name": "twilightmoonshine:twilight_glow_essence",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 1, "max": 2 }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
             }
-          ]
+          }
         }
       ]
     },
@@ -107,78 +119,92 @@
           "type": "minecraft:item",
           "name": "twilightmoonshine:moon_stone_sword",
           "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": { "type": "minecraft:uniform", "min": 20, "max": 30 }
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": {
+              "type": "minecraft:uniform",
+              "min": 20,
+              "max": 30
             }
-          ]
+          }
         },
         {
           "type": "minecraft:item",
           "name": "twilightmoonshine:moon_stone_axe",
           "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": { "type": "minecraft:uniform", "min": 20, "max": 30 }
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": {
+              "type": "minecraft:uniform",
+              "min": 20,
+              "max": 30
             }
-          ]
+          }
         },
         {
           "type": "minecraft:item",
           "name": "twilightmoonshine:moon_stone_helmet",
           "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": { "type": "minecraft:uniform", "min": 20, "max": 30 }
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": {
+              "type": "minecraft:uniform",
+              "min": 20,
+              "max": 30
             }
-          ]
+          }
         },
         {
           "type": "minecraft:item",
           "name": "twilightmoonshine:moon_stone_chestplate",
           "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": { "type": "minecraft:uniform", "min": 20, "max": 30 }
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": {
+              "type": "minecraft:uniform",
+              "min": 20,
+              "max": 30
             }
-          ]
+          }
         },
         {
           "type": "minecraft:item",
           "name": "twilightmoonshine:moon_stone_leggings",
           "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": { "type": "minecraft:uniform", "min": 20, "max": 30 }
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": {
+              "type": "minecraft:uniform",
+              "min": 20,
+              "max": 30
             }
-          ]
+          }
         },
         {
           "type": "minecraft:item",
           "name": "twilightmoonshine:moon_stone_boots",
           "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": { "type": "minecraft:uniform", "min": 20, "max": 30 }
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": {
+              "type": "minecraft:uniform",
+              "min": 20,
+              "max": 30
             }
-          ]
+          }
         },
         {
           "type": "minecraft:item",
           "name": "twilightmoonshine:twilight_alloy",
           "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": { "type": "minecraft:uniform", "min": 1, "max": 2 }
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
             }
-          ]
+          }
         }
       ]
     }

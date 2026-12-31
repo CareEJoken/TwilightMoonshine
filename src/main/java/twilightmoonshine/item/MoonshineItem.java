@@ -1,5 +1,6 @@
 package twilightmoonshine.item;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -45,7 +46,7 @@ public class MoonshineItem extends Item {
             if (entity instanceof Player player && !player.getAbilities().instabuild) {
                 ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
                 if (!player.getInventory().add(bottle)) {
-                    player.drop(bottle, false);
+                    player.drop(bottle, false, Prediction.SERVER_ONLY);
                 }
             }
             return stack;

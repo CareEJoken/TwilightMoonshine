@@ -23,13 +23,13 @@ public record FireBeetleIconISTER(FireBeetleModel model) implements NoDataSpecia
     public void submit(PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
         pose.pushPose();
         pose.translate(0.05F, 17.5F / 16.0F, 0);
-        pose.mulPose(Axis.XP.rotationDegrees(30));
-        pose.mulPose(Axis.YN.rotationDegrees(-45));
+        pose.rotate(Axis.XP.rotationDegrees(30));
+        pose.rotate(Axis.YN.rotationDegrees(-45));
         pose.scale(0.6F, 0.6F, 0.6F);
         pose.translate(0.5F, 0, 0.5F);
-        pose.mulPose(Axis.YP.rotationDegrees(180));
+        pose.rotate(Axis.YP.rotationDegrees(180));
         pose.scale(-1, -1, 1);
-        collector.submitModel(model, new LivingEntityRenderState(), pose, RenderTypes.entityCutout(TEXTURE), light, overlay, -1, null, outline, null);
+        collector.submitModel(model, new LivingEntityRenderState(), pose, RenderTypes.entityCutout(TEXTURE), light, overlay, -1, null, outline);
         pose.popPose();
     }
     @Override

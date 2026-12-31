@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -203,7 +203,7 @@ public abstract class MushroomTowerWingComponentMixin implements MushroomTowerDo
 	 */
 	@ModifyArg(
 		method = "addChildren",
-		at = @At(value = "INVOKE", target = "Ltwilightforest/world/components/structures/mushroomtower/MushroomTowerWingComponent;makeMainBridge(Lnet/minecraft/world/level/levelgen/structure/StructurePieceAccessor;Lnet/minecraft/util/RandomSource;IIIIILnet/minecraft/world/level/block/Rotation;)Z"),
+		at = @At(value = "INVOKE", target = "Ltwilightforest/world/components/structures/mushroomtower/MushroomTowerWingComponent;makeMainBridge(Lnet/minecraft/world/level/levelgen/structure/pieces/StructurePiecesBuilder;Lnet/minecraft/util/RandomSource;IIIIILnet/minecraft/world/level/block/Rotation;)Z"),
 		index = 4)
 	private int twilightmoonshine$alignAscenderTopDoor(int y) {
 		int height = this.twilightmoonshine$height();
@@ -225,7 +225,7 @@ public abstract class MushroomTowerWingComponentMixin implements MushroomTowerDo
 	@Inject(method = "makeTowerWing", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
 		target = "Ltwilightforest/world/components/structures/mushroomtower/MushroomTowerWingComponent;addOpening(IIILnet/minecraft/world/level/block/Rotation;)V"),
 		locals = LocalCapture.CAPTURE_FAILHARD)
-	private void twilightmoonshine$alignEntryDoor(StructurePieceAccessor list, RandomSource rand, int index, int x, int y, int z,
+	private void twilightmoonshine$alignEntryDoor(StructurePiecesBuilder list, RandomSource rand, int index, int x, int y, int z,
 												  int wingSize, int wingHeight, Rotation rotation, CallbackInfoReturnable<Boolean> cir,
 												  Direction direction, int[] dx, MushroomTowerWingComponent wing) {
 		MushroomTowerDoors.alignEntryDoor((StructurePiece) (Object) this, this.twilightmoonshine$sourceWing, wing, direction);
@@ -241,7 +241,7 @@ public abstract class MushroomTowerWingComponentMixin implements MushroomTowerDo
 	 * {@link MushroomTowerMainComponentMixin} 补上同样的收尾。
 	 */
 	@Inject(method = "addChildren", at = @At("TAIL"))
-	private void twilightmoonshine$applyPendingShifts(StructurePiece parent, StructurePieceAccessor list, RandomSource rand, CallbackInfo ci) {
+	private void twilightmoonshine$applyPendingShifts(StructurePiece parent, StructurePiecesBuilder list, RandomSource rand, CallbackInfo ci) {
 		this.twilightmoonshine$flushOpeningShifts();
 	}
 }

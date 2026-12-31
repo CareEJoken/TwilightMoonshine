@@ -21,7 +21,7 @@ public record MoonRabbitISTER(MoonRabbitTrophyModel model, boolean gui) implemen
         if (gui) {
             pose.translate(0.5F, 0.5F, 0.5F);
             float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-            pose.mulPose(Axis.YN.rotationDegrees((ClientGameEvents.time + partialTick) % 360.0F));
+            pose.rotate(Axis.YN.rotationDegrees((ClientGameEvents.time + partialTick) % 360.0F));
             pose.translate(-0.5F, -0.25F, -0.5F);
         }
         MoonRabbitTrophyRenderer.submit(null, 180.0F, model, pose, collector, light, overlay, foil, null, outline);

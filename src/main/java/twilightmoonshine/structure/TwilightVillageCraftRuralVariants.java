@@ -131,7 +131,7 @@ final class TwilightVillageCraftRuralVariants {
         bp.placeBush(1, 1, 6, true);
         bp.set(8, 1, 6, flower(0));
 
-        bp.setBed(3, 1, 3, Blocks.BROWN_BED, Direction.NORTH);
+        bp.setBed(3, 1, 3, Blocks.BED.brown(), Direction.NORTH);
         bp.setChest(6, 1, 2, TFBlocks.TWILIGHT_OAK_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.set(5, 1, 2, Blocks.CRAFTING_TABLE.defaultBlockState());
         bp.set(4, 5, 3, hangingLantern());
@@ -169,7 +169,7 @@ final class TwilightVillageCraftRuralVariants {
         bp.set(7, 1, 7, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         bp.set(7, 2, 7, fireflyJar());
 
-        bp.setBed(2, 1, 6, Blocks.BROWN_BED, Direction.NORTH);
+        bp.setBed(2, 1, 6, Blocks.BED.brown(), Direction.NORTH);
         bp.setChest(7, 1, 2, TFBlocks.CANOPY_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.set(4, 1, 2, Blocks.CRAFTING_TABLE.defaultBlockState());
         bp.set(4, 4, 3, hangingLantern());
@@ -331,7 +331,7 @@ final class TwilightVillageCraftRuralVariants {
         }
         for (int z = 2; z <= 6; z++) {
             bp.set(9, 1, z, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-            BlockState wool = (z % 2 == 0) ? Blocks.WHITE_WOOL.defaultBlockState() : Blocks.GREEN_WOOL.defaultBlockState();
+            BlockState wool = (z % 2 == 0) ? Blocks.WOOL.white().defaultBlockState() : Blocks.WOOL.green().defaultBlockState();
             bp.set(8, 4, z, wool);
             bp.set(9, 4, z, wool);
         }
@@ -345,7 +345,7 @@ final class TwilightVillageCraftRuralVariants {
 
         bp.set(3, 1, 2, Blocks.LOOM.defaultBlockState().setValue(LoomBlock.FACING, Direction.SOUTH));
         bp.setChest(6, 1, 2, TFBlocks.TWILIGHT_OAK_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
-        bp.set(3, 1, 4, Blocks.WHITE_WOOL.defaultBlockState());
+        bp.set(3, 1, 4, Blocks.WOOL.white().defaultBlockState());
         bp.placeCeilingLantern(4, 4, 4);
 
         bp.addVillager(4, 1, 4, VillagerProfession.SHEPHERD);
@@ -372,9 +372,9 @@ final class TwilightVillageCraftRuralVariants {
         bp.set(4, 2, 1, canopyPane());
         bp.placeFlowerBox(6, 1, 7, Direction.SOUTH, TFBlocks.TWILIGHT_OAK_TRAPDOOR.get(), flower(1));
 
-        bp.set(8, 1, 3, Blocks.WHITE_WOOL.defaultBlockState());
-        bp.set(8, 1, 4, Blocks.LIME_WOOL.defaultBlockState());
-        bp.set(8, 2, 3, Blocks.BROWN_WOOL.defaultBlockState());
+        bp.set(8, 1, 3, Blocks.WOOL.white().defaultBlockState());
+        bp.set(8, 1, 4, Blocks.WOOL.lime().defaultBlockState());
+        bp.set(8, 2, 3, Blocks.WOOL.brown().defaultBlockState());
         bp.set(9, 1, 5, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         bp.set(9, 2, 5, fireflyJar());
         bp.placeBush(1, 1, 5, true);
@@ -421,7 +421,7 @@ final class TwilightVillageCraftRuralVariants {
         bp.placeBush(1, 1, 6, true);
         bp.set(1, 1, 7, flower(4));
 
-        bp.setBed(3, 1, 3, Blocks.GREEN_BED, Direction.NORTH);
+        bp.setBed(3, 1, 3, Blocks.BED.green(), Direction.NORTH);
         bp.setChest(6, 1, 2, TFBlocks.TWILIGHT_OAK_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.set(4, 5, 3, hangingLantern());
 
@@ -460,7 +460,7 @@ final class TwilightVillageCraftRuralVariants {
         bp.placeFlowerBox(3, 1, 8, Direction.SOUTH, TFBlocks.CANOPY_TRAPDOOR.get(), flower(4));
         bp.placeBush(1, 1, 8, true);
 
-        bp.setBed(2, 1, 6, Blocks.LIME_BED, Direction.NORTH);
+        bp.setBed(2, 1, 6, Blocks.BED.lime(), Direction.NORTH);
         bp.setChest(7, 1, 2, TFBlocks.CANOPY_CHEST.get(), Direction.SOUTH, LOOT_HOUSE);
         bp.set(4, 1, 2, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.SOUTH));
         bp.set(4, 4, 3, hangingLantern());

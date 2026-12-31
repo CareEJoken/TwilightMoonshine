@@ -64,11 +64,15 @@ public class MushroomKingTrophyRenderer implements BlockEntityRenderer<MushroomK
         }
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.scale(0.52F, 0.52F, 0.52F);
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        pose.rotate(Axis.YP.rotationDegrees(yaw));
         collector.submitModelPart(model.trophy(), pose, RenderTypes.entityCutout(MushroomKingRenderer.TEXTURE),
-            light, overlay, null, false, hasFoil, -1, breakProgress, outlineColor);
+            light, overlay, null, -1, outlineColor);
+        if (breakProgress != null) {
+            collector.submitCrumblingOverlay(model.trophy(), pose, RenderTypes.entityCutout(MushroomKingRenderer.TEXTURE),
+                light, overlay, -1, breakProgress);
+        }
         collector.submitModelPart(model.trophy(), pose, RenderTypes.eyes(MushroomKingRenderer.GLOW_TEXTURE),
-            FULL_BRIGHT_LIGHT, OverlayTexture.NO_OVERLAY, null, false, false, -1, null, 0);
+            FULL_BRIGHT_LIGHT, OverlayTexture.NO_OVERLAY, null, -1, 0);
         pose.popPose();
     }
 }

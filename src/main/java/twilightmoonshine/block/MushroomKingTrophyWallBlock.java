@@ -2,12 +2,10 @@ package twilightmoonshine.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -23,7 +21,6 @@ import java.util.Map;
 public class MushroomKingTrophyWallBlock extends MushroomKingAbstractTrophyBlock {
 
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    public static final MapCodec<MushroomKingTrophyWallBlock> CODEC = simpleCodec(MushroomKingTrophyWallBlock::new);
     private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(ImmutableMap.of(
         Direction.NORTH, Block.box(3.0D, 2.0D, 5.0D, 13.0D, 15.0D, 16.0D),
         Direction.SOUTH, Block.box(3.0D, 2.0D, 0.0D, 13.0D, 15.0D, 11.0D),
@@ -33,11 +30,6 @@ public class MushroomKingTrophyWallBlock extends MushroomKingAbstractTrophyBlock
     public MushroomKingTrophyWallBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

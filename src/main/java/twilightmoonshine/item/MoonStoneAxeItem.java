@@ -6,15 +6,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
-public class MoonStoneAxeItem extends AxeItem {
+public class MoonStoneAxeItem extends Item {
 
     public MoonStoneAxeItem(Properties properties) {
-        super(MoonStoneTools.MATERIAL, 5.5F, -3.0F, properties);
+        super(properties.axe(MoonStoneTools.MATERIAL, 5.5F, -3.0F));
     }
 
     @Override

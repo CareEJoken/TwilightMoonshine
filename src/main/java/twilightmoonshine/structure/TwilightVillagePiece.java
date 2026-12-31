@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -124,7 +124,7 @@ public class TwilightVillagePiece extends StructurePiece {
                             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos pos) {
         VoxelBlueprint bp = TwilightVillageBlueprints.get(this.buildingType, this.variant);
         Optional<StructureTemplate> overrideTemplate = level.getLevel()
-            .getStructureManager()
+            .getStructureTemplateManager()
             .get(templateId(this.buildingType, this.variant));
 
         // 1. Foundation skirt extending downward to solid ground
@@ -289,7 +289,7 @@ public class TwilightVillagePiece extends StructurePiece {
     private static void spawnEntity(WorldGenLevel level, RandomSource random, BlockPos wp, VoxelBlueprint.EntityMarker marker) {
         switch (marker.kind()) {
             case VILLAGER -> {
-                Villager villager = new Villager(EntityType.VILLAGER, level.getLevel(), TwilightMoonshine.TWILIGHT_VILLAGER_TYPE_KEY);
+                Villager villager = new Villager(EntityTypes.VILLAGER, level.getLevel());
                 villager.setPos(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
                 villager.setYRot(random.nextFloat() * 360.0F);
                 villager.setPersistenceRequired();
@@ -308,7 +308,7 @@ public class TwilightVillagePiece extends StructurePiece {
                 level.addFreshEntity(villager);
             }
             case IRON_GOLEM -> {
-                IronGolem golem = new IronGolem(EntityType.IRON_GOLEM, level.getLevel());
+                IronGolem golem = new IronGolem(EntityTypes.IRON_GOLEM, level.getLevel());
                 golem.setPos(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
                 golem.setYRot(random.nextFloat() * 360.0F);
                 golem.setPlayerCreated(false);
@@ -317,7 +317,7 @@ public class TwilightVillagePiece extends StructurePiece {
                 level.addFreshEntity(golem);
             }
             case SHEEP -> {
-                Sheep sheep = new Sheep(EntityType.SHEEP, level.getLevel());
+                Sheep sheep = new Sheep(EntityTypes.SHEEP, level.getLevel());
                 sheep.setPos(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
                 sheep.setYRot(random.nextFloat() * 360.0F);
                 sheep.setPersistenceRequired();

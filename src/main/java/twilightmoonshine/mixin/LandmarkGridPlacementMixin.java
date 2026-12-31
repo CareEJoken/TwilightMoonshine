@@ -48,7 +48,7 @@ public abstract class LandmarkGridPlacementMixin {
     @Final
     private Optional<ResourceKey<Structure>> landmark;
 
-    @Inject(method = "isPlacementChunk", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "isStructureChunk", at = @At("HEAD"), cancellable = true)
     private void twilightmoonshine$mushroomTowerOnServerThread(ChunkGeneratorStructureState state,
                                                                 int chunkX,
                                                                 int chunkZ,

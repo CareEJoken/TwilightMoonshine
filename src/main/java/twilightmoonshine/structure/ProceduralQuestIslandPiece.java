@@ -109,8 +109,8 @@ public class ProceduralQuestIslandPiece extends StructurePiece {
                     if (state.isAir()) continue;
 
                     // Quest island glass is always pure blue
-                    if (state.is(Blocks.LIGHT_BLUE_STAINED_GLASS)) {
-                        state = Blocks.BLUE_STAINED_GLASS.defaultBlockState();
+                    if (state.is(Blocks.STAINED_GLASS.lightBlue())) {
+                        state = Blocks.STAINED_GLASS.blue().defaultBlockState();
                     }
 
                     mpos.set(baseX + x, baseY + y, baseZ + z);

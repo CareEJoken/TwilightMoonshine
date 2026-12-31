@@ -15,7 +15,7 @@ public final class RecipeToasts {
     public static void show(Identifier recipe) {
         var minecraft = Minecraft.getInstance();
         if (minecraft.level == null || !BuiltInRegistries.ITEM.containsKey(recipe)) return;
-        RecipeToast.addOrUpdate(minecraft.getToastManager(), new ShapelessCraftingRecipeDisplay(List.of(),
+        RecipeToast.addOrUpdate(minecraft.gui.toastManager(), new ShapelessCraftingRecipeDisplay(List.of(),
             new SlotDisplay.ItemSlotDisplay(BuiltInRegistries.ITEM.getValue(recipe)),
             new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
     }
