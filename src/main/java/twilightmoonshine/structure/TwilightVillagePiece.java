@@ -11,7 +11,6 @@ import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.golem.IronGolem;
-import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.DyeColor;
@@ -35,6 +34,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.storage.loot.LootTable;
 import twilightforest.block.BanisterBlock;
+import twilightforest.entity.passive.Bighorn;
+import twilightforest.entity.passive.Boar;
+import twilightforest.entity.passive.Deer;
+import twilightforest.init.TFEntities;
 import twilightmoonshine.TwilightMoonshine;
 import twilightmoonshine.structure.TwilightVillageBlueprints.BuildingType;
 
@@ -316,14 +319,38 @@ public class TwilightVillagePiece extends StructurePiece {
                 golem.finalizeSpawn(level, level.getCurrentDifficultyAt(wp), EntitySpawnReason.STRUCTURE, null);
                 level.addFreshEntity(golem);
             }
-            case SHEEP -> {
-                Sheep sheep = new Sheep(EntityType.SHEEP, level.getLevel());
-                sheep.setPos(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
-                sheep.setYRot(random.nextFloat() * 360.0F);
-                sheep.setPersistenceRequired();
-                sheep.finalizeSpawn(level, level.getCurrentDifficultyAt(wp), EntitySpawnReason.STRUCTURE, null);
-                sheep.setColor(marker.sheepColor() != null ? marker.sheepColor() : DyeColor.WHITE);
-                level.addFreshEntity(sheep);
+            case BIGHORN_SHEEP -> {
+                Bighorn bighorn = TFEntities.BIGHORN_SHEEP.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                if (bighorn != null) {
+                    bighorn.setPos(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
+                    bighorn.setYRot(random.nextFloat() * 360.0F);
+                    bighorn.setPersistenceRequired();
+                    bighorn.finalizeSpawn(level, level.getCurrentDifficultyAt(wp), EntitySpawnReason.STRUCTURE, null);
+                    if (marker.sheepColor() != null) {
+                        bighorn.setColor(marker.sheepColor());
+                    }
+                    level.addFreshEntity(bighorn);
+                }
+            }
+            case DEER -> {
+                Deer deer = TFEntities.DEER.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                if (deer != null) {
+                    deer.setPos(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
+                    deer.setYRot(random.nextFloat() * 360.0F);
+                    deer.setPersistenceRequired();
+                    deer.finalizeSpawn(level, level.getCurrentDifficultyAt(wp), EntitySpawnReason.STRUCTURE, null);
+                    level.addFreshEntity(deer);
+                }
+            }
+            case BOAR -> {
+                Boar boar = TFEntities.BOAR.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                if (boar != null) {
+                    boar.setPos(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
+                    boar.setYRot(random.nextFloat() * 360.0F);
+                    boar.setPersistenceRequired();
+                    boar.finalizeSpawn(level, level.getCurrentDifficultyAt(wp), EntitySpawnReason.STRUCTURE, null);
+                    level.addFreshEntity(boar);
+                }
             }
         }
     }

@@ -7,7 +7,6 @@ import net.minecraft.world.level.block.BeetrootBlock;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -65,9 +64,9 @@ final class TwilightVillageResidentialVariants {
         }
         bp.buildGableRoofZ(3, 7, 3, 7, 5, VoxelBlueprint.RoofStyle.OAK_CANOPY_TRIM);
         bp.set(5, 5, 5, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Z));
-        bp.set(5, 4, 5, Blocks.BELL.defaultBlockState()
+        bp.set(3, 2, 2, Blocks.BELL.defaultBlockState()
             .setValue(BellBlock.FACING, Direction.SOUTH)
-            .setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING));
+            .setValue(BellBlock.ATTACHMENT, BellAttachType.SINGLE_WALL));
         bp.set(2, 4, 5, hangingLantern());
         bp.set(8, 4, 5, hangingLantern());
 
@@ -89,7 +88,6 @@ final class TwilightVillageResidentialVariants {
 
         bp.addIronGolem(5, 1, 8);
         bp.addVillager(2, 1, 4, VillagerProfession.NONE);
-        bp.addBabyVillager(8, 1, 6);
         return bp;
     }
 
@@ -129,9 +127,9 @@ final class TwilightVillageResidentialVariants {
 
         bp.buildGableRoofX(3, 7, 3, 7, 5, VoxelBlueprint.RoofStyle.CANOPY_BRICK_TRIM);
         bp.set(5, 5, 5, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
-        bp.set(5, 4, 5, Blocks.BELL.defaultBlockState()
-            .setValue(BellBlock.FACING, Direction.SOUTH)
-            .setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING));
+        bp.set(2, 2, 5, Blocks.BELL.defaultBlockState()
+            .setValue(BellBlock.FACING, Direction.EAST)
+            .setValue(BellBlock.ATTACHMENT, BellAttachType.SINGLE_WALL));
 
         int[][] shrubs = {{2, 2}, {8, 2}, {2, 8}, {8, 8}};
         for (int idx = 0; idx < shrubs.length; idx++) {
@@ -459,7 +457,6 @@ final class TwilightVillageResidentialVariants {
             bp.set(0, 1, z, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
             bp.set(10, 1, z, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         }
-        bp.set(5, 1, 7, TFBlocks.TWILIGHT_OAK_GATE.get().defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH));
         bp.set(0, 1, 7, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
         bp.set(0, 2, 7, fireflyJar());
         bp.set(10, 1, 7, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
@@ -490,13 +487,11 @@ final class TwilightVillageResidentialVariants {
         bp.fillCobble(1, 0, 1, 4, 0, 2);
         bp.set(2, 0, 1, Blocks.WATER.defaultBlockState());
         bp.set(3, 0, 1, Blocks.WATER.defaultBlockState());
-        bp.setShutter(2, 1, 2, TFBlocks.TWILIGHT_OAK_TRAPDOOR.get(), Direction.SOUTH);
-        bp.setShutter(3, 1, 2, TFBlocks.TWILIGHT_OAK_TRAPDOOR.get(), Direction.SOUTH);
         bp.set(2, 1, 5, flower(0));
         bp.set(4, 1, 4, flower(1));
 
-        bp.addSheep(3, 1, 5, DyeColor.WHITE);
-        bp.addSheep(6, 1, 5, DyeColor.BROWN);
+        bp.addBoar(3, 1, 5);
+        bp.addBoar(6, 1, 5);
         bp.addSheep(8, 1, 5, DyeColor.LIGHT_GRAY);
         return bp;
     }
@@ -520,7 +515,6 @@ final class TwilightVillageResidentialVariants {
             bp.setCobbleWall(0, 1, z);
             bp.setCobbleWall(10, 1, z);
         }
-        bp.set(5, 1, 7, TFBlocks.TWILIGHT_OAK_GATE.get().defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH));
         bp.set(0, 2, 7, standingLantern());
         bp.set(10, 2, 7, standingLantern());
 
@@ -542,8 +536,8 @@ final class TwilightVillageResidentialVariants {
         bp.set(2, 1, 5, flower(2));
         bp.set(8, 1, 5, flower(3));
 
-        bp.addSheep(2, 1, 4, DyeColor.WHITE);
-        bp.addSheep(5, 1, 5, DyeColor.BROWN);
+        bp.addDeer(2, 1, 4);
+        bp.addDeer(5, 1, 5);
         bp.addSheep(8, 1, 4, DyeColor.WHITE);
         return bp;
     }
@@ -623,7 +617,6 @@ final class TwilightVillageResidentialVariants {
             bp.set(0, 1, z, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
             bp.set(10, 1, z, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         }
-        bp.set(5, 1, 8, TFBlocks.TWILIGHT_OAK_GATE.get().defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH));
         bp.set(5, 0, 8, Blocks.DIRT_PATH.defaultBlockState());
 
         BlockState wetFarm = Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7);

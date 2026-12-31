@@ -45,7 +45,9 @@ public final class VoxelBlueprint {
     public enum EntityKind {
         VILLAGER,
         IRON_GOLEM,
-        SHEEP
+        BIGHORN_SHEEP,
+        DEER,
+        BOAR
     }
 
     public record EntityMarker(
@@ -287,7 +289,15 @@ public final class VoxelBlueprint {
     }
 
     public void addSheep(int x, int y, int z, DyeColor color) {
-        entities.add(new EntityMarker(x, y, z, EntityKind.SHEEP, null, false, color));
+        entities.add(new EntityMarker(x, y, z, EntityKind.BIGHORN_SHEEP, null, false, color));
+    }
+
+    public void addDeer(int x, int y, int z) {
+        entities.add(new EntityMarker(x, y, z, EntityKind.DEER, null, false, null));
+    }
+
+    public void addBoar(int x, int y, int z) {
+        entities.add(new EntityMarker(x, y, z, EntityKind.BOAR, null, false, null));
     }
 
     public List<ChestMarker> chests() {

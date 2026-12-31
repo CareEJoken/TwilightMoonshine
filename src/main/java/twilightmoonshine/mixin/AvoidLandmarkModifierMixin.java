@@ -66,7 +66,13 @@ public abstract class AvoidLandmarkModifierMixin {
 			for (Holder<Structure> allowed : this.structuresAllowed) {
 				if (allowed.isBound() && structure.equals(allowed.value())) return;
 			}
-			if (this.twilightmoonshine$insidePieces(context.getLevel(), pos, coordsForStarts, structure, 3)) {
+			if (this.occupiesSurface
+				&& this.twilightmoonshine$insideVillageBounds(context.getLevel(), pos, coordsForStarts, structure, 12)) {
+				TwilightForestMod.LOGGER.debug("Blocked a surface feature at {} - it falls inside twilight village clearance", pos);
+				cir.setReturnValue(true);
+				return;
+			}
+			if (this.twilightmoonshine$insidePieces(context.getLevel(), pos, coordsForStarts, structure, 2)) {
 				TwilightForestMod.LOGGER.debug("Blocked a feature at {} - it falls inside twilight village", pos);
 				cir.setReturnValue(true);
 			}
@@ -101,6 +107,30 @@ public abstract class AvoidLandmarkModifierMixin {
 	 */
 	private boolean twilightmoonshine$insideMushroomTower(WorldGenLevel level, BlockPos pos, LongSet coordsForStarts, Structure structure) {
 		return this.twilightmoonshine$insidePieces(level, pos, coordsForStarts, structure, 1);
+	}
+
+	private boolean twilightmoonshine$insideVillageBounds(WorldGenLevel level, BlockPos pos, LongSet coordsForStarts, Structure structure, int margin) {
+		int x = pos.getX();
+		int z = pos.getZ();
+
+		for (long packedChunkCoord : coordsForStarts) {
+			int startChunkX = (int) packedChunkCoord;
+			int startChunkZ = (int) (packedChunkCoord >> 32);
+
+			ChunkAccess startChunk = level.getChunk(startChunkX, startChunkZ);
+			if (startChunk == null) continue;
+
+			StructureStart startForStructure = startChunk.getStartForStructure(structure);
+			if (startForStructure == null || !startForStructure.isValid()) continue;
+
+			BoundingBox fullBox = startForStructure.getBoundingBox();
+			if (x >= fullBox.minX() - margin && x <= fullBox.maxX() + margin
+				&& z >= fullBox.minZ() - margin && z <= fullBox.maxZ() + margin) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private boolean twilightmoonshine$insidePieces(WorldGenLevel level, BlockPos pos, LongSet coordsForStarts, Structure structure, int margin) {

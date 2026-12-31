@@ -5,7 +5,6 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LoomBlock;
 import net.minecraft.world.level.block.SmokerBlock;
 import net.minecraft.world.level.block.StonecutterBlock;
@@ -339,7 +338,7 @@ final class TwilightVillageCraftRuralVariants {
         bp.set(9, 3, 2, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         bp.set(9, 2, 6, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         bp.set(9, 3, 6, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-        bp.set(8, 1, 6, TFBlocks.TWILIGHT_OAK_GATE.get().defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH));
+        bp.set(8, 1, 6, Blocks.AIR.defaultBlockState());
         bp.set(8, 3, 5, hangingLantern());
         bp.placeBush(1, 1, 6, true);
 
