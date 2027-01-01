@@ -14,7 +14,8 @@
     "MushroomTowerMainComponentMixin",
     "MushroomTowerWingComponentMixin",
     "TFStructureComponentOldAccessor",
-    "TowerWingComponentAccessor"
+    "TowerWingComponentAccessor",
+    "VillagerTradesMixin"
   ],
   "client": [
     "MixinLightTexture",

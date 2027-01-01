@@ -95,6 +95,12 @@ public class TwilightMoonshine {
             true, true
         ));
 
+    public static final DeferredHolder<MapDecorationType, MapDecorationType> QUEST_ISLAND =
+        MAP_DECORATIONS.register("quest_island", () -> new MapDecorationType(
+            Identifier.fromNamespaceAndPath(MODID, "quest_island"),
+            true, true
+        ));
+
     // --- Structure types ---
     public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES =
         DeferredRegister.create(Registries.STRUCTURE_TYPE, MODID);

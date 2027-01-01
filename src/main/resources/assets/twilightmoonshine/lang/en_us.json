@@ -135,5 +135,8 @@
   "subtitles.moon_rabbit.ambient": "Moon Rabbit squeaks",
   "subtitles.moon_rabbit.hurt": "Moon Rabbit hurts",
   "subtitles.moon_rabbit.death": "Moon Rabbit dies",
-  "subtitles.moon_rabbit.jump": "Moon Rabbit hops"
+  "subtitles.moon_rabbit.jump": "Moon Rabbit hops",
+  "item.twilightmoonshine.map.quest_island": "Lake Willow Explorer Map",
+  "item.twilightmoonshine.map.large_hollow_hill": "Large Hollow Hill Explorer Map",
+  "item.twilightmoonshine.map.mushroom_tower": "Mushroom Castle Explorer Map"
 }
