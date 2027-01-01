@@ -66,7 +66,8 @@ public final class TwilightVillageBlueprints {
         FLETCHER_HOUSE(10, 10, 9),
         SHEPHERD_HOUSE(11, 10, 9),
         FISHERMAN_COTTAGE(11, 10, 9),
-        ANIMAL_PEN(11, 7, 8);
+        ANIMAL_PEN(11, 7, 8),
+        TWILIGHT_PORTAL(9, 8, 9);
 
         public final int width;
         public final int height;
@@ -127,7 +128,7 @@ public final class TwilightVillageBlueprints {
     private static VoxelBlueprint build(BuildingType type, int variant) {
         if (variant != 0) {
             VoxelBlueprint alt = switch (type) {
-                case WELL_PLAZA, SMALL_HOUSE, MEDIUM_HOUSE, BIG_HOUSE, ANIMAL_PEN, FARM_PLOT ->
+                case WELL_PLAZA, SMALL_HOUSE, MEDIUM_HOUSE, BIG_HOUSE, ANIMAL_PEN, FARM_PLOT, TWILIGHT_PORTAL ->
                     TwilightVillageResidentialVariants.build(type, variant);
                 case LIBRARY, CARTOGRAPHER_HOUSE, TEMPLE, WEAPONSMITH_FORGE, ARMORER_HOUSE, TOOLSMITH_HOUSE ->
                     TwilightVillageCivicForgeVariants.build(type, variant);
@@ -155,6 +156,7 @@ public final class TwilightVillageBlueprints {
             case SHEPHERD_HOUSE -> buildShepherdHouse();
             case FISHERMAN_COTTAGE -> buildFishermanCottage();
             case ANIMAL_PEN -> buildAnimalPen();
+            case TWILIGHT_PORTAL -> buildTwilightPortal();
         };
         return bp.resolveConnections();
     }
@@ -1204,6 +1206,76 @@ public final class TwilightVillageBlueprints {
         bp.addSheep(3, 1, 5, DyeColor.WHITE);
         bp.addDeer(7, 1, 4);
         bp.addBoar(5, 1, 4);
+        return bp;
+    }
+
+    static void buildPortalPoolBase(VoxelBlueprint bp) {
+        fillLawn(bp);
+        bp.fillCobble(2, 0, 2, 6, 0, 6);
+        bp.markFoundation(2, 2, 6, 6);
+        bp.placePathToDoor(4, 7, 8);
+
+        // Raised 4x4 grass rim at y=1 around the 2x2 Twilight Portal pool (x=3..4, z=3..4)
+        for (int x = 2; x <= 5; x++) {
+            for (int z = 2; z <= 5; z++) {
+                if (x >= 3 && x <= 4 && z >= 3 && z <= 4) {
+                    bp.set(x, 1, z, TFBlocks.TWILIGHT_PORTAL.get().defaultBlockState());
+                } else {
+                    bp.set(x, 1, z, Blocks.GRASS_BLOCK.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    // Variant 0: Mossy Stone Arch Portal (林间花环石门传送门)
+    private static VoxelBlueprint buildTwilightPortal() {
+        VoxelBlueprint bp = new VoxelBlueprint(9, 8, 9, 4, false, true);
+        buildPortalPoolBase(bp);
+
+        // Stone stairs leading up from the front dirt path
+        bp.set(3, 1, 6, VoxelBlueprint.cobbleStairState(3, 1, 6, Direction.NORTH, Half.BOTTOM));
+        bp.set(4, 1, 6, VoxelBlueprint.cobbleStairState(4, 1, 6, Direction.NORTH, Half.BOTTOM));
+
+        // 4 corner mossy-cobble & stone-brick arch pillars
+        int[][] corners = {{1, 1}, {6, 1}, {1, 6}, {6, 6}};
+        for (int[] corner : corners) {
+            bp.setCobble(corner[0], 1, corner[1]);
+            bp.setStoneBrick(corner[0], 2, corner[1]);
+            bp.set(corner[0], 3, corner[1], VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
+            bp.set(corner[0], 4, corner[1], VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
+            bp.set(corner[0], 5, corner[1], VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
+        }
+
+        // Timber arch beams spanning left/right & front/back
+        for (int x = 2; x <= 5; x++) {
+            bp.set(x, 4, 1, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
+            bp.set(x, 4, 6, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
+        }
+        for (int z = 2; z <= 5; z++) {
+            bp.set(1, 4, z, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Z));
+            bp.set(6, 4, z, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Z));
+        }
+        bp.set(3, 3, 6, hangingLantern());
+        bp.set(4, 3, 1, hangingLantern());
+
+        // Flowers & firefly jars around the grass rim
+        bp.set(2, 2, 2, fireflyJar());
+        bp.set(5, 2, 2, flower(0));
+        bp.set(3, 2, 2, flower(1));
+        bp.set(4, 2, 2, flower(2));
+        bp.set(2, 2, 3, flower(3));
+        bp.set(2, 2, 4, flower(4));
+        bp.set(5, 2, 3, flower(1));
+        bp.set(5, 2, 4, flower(2));
+        bp.set(2, 2, 5, flower(0));
+        bp.set(5, 2, 5, fireflyJar());
+
+        bp.set(1, 1, 3, Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
+        bp.set(1, 1, 4, Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
+        bp.set(6, 1, 3, Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
+        bp.set(6, 1, 4, Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
+        bp.set(3, 1, 1, Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
+        bp.set(4, 1, 1, Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
         return bp;
     }
 }

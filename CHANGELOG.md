@@ -10,10 +10,11 @@ Major content update available for both **Minecraft 26.3** (NeoForge 26.3.0.100+
 - **Revamped Mushroom Castle interiors & loot**: rebuilt room layouts with mushroom-stem detailing, corrected trapdoor states and corridor fence connections, ceiling-aligned hanging lanterns, and enriched tiered treasure/library/common chest loot.
 
 ### Twilight Village & Twilight Villagers
-- **Twilight Village**: brand-new village structure generating in Twilight Clearing biomes, built with Twilight Oak, stripped Canopy Wood, cobblestone, mossy cobblestone, brick chimneys, dirt-path organic roads, plaza/well, roadside props, and village livestock (Bighorn Sheep, Deer, Wild Boar).
+- **Twilight Village**: brand-new village structure generating in Twilight Clearing biomes, built with Twilight Oak, stripped Canopy Wood, cobblestone, mossy cobblestone, brick chimneys, dirt-path organic roads, plaza/well, roadside props, village livestock (Bighorn Sheep, Deer, Wild Boar), and a guaranteed **Twilight Forest Portal** shrine (3 variants: Mossy Stone Arch, Twilight Oak Pergola, Moonlit Standing-Stone).
+- **Blue Twilight Portal Texture**: refreshed the Twilight Forest Portal block with a moonlit sapphire-blue animated texture without affecting vanilla Nether Portals.
 - **Custom Twilight Villagers & Zombie Villagers**: new Twilight Forest floral-garland & vine-embroidered villager skins (adult & baby), custom Twilight Village map icon, and working villager schedules inside the timeless Twilight Forest dimension.
 - **13-Profession Specialty Trades** (Twilight villagers only; Overworld villagers unaffected):
-  - **Cartographer**: sells custom explorer maps for **Large Hollow Hills**, **Lake Willow (Quest Island)** (with a new 8×8 map icon), and **Mushroom Castles**, plus Magic/Maze/Ore maps and Magic Map Focus; buys Raven Feathers (2→1 Emerald) and Firefly Jars (1→1 Emerald).
+  - **Cartographer**: sells custom explorer maps with MC 26.3-style bespoke item icons for **Large Hollow Hills**, **Lake Willow (Quest Island)** (with a new 8×8 map icon), and **Mushroom Castles**, plus Magic/Maze/Ore maps and Magic Map Focus; buys Raven Feathers (2→1 Emerald) and Firefly Jars (1→1 Emerald).
   - **Butcher**: buys Raw Venison, Porkchop, Raw Meef, and Mutton; sells Cooked Venison, Venison Jerky, Meef Jerky, Cooked Meef, and Meef Stroganoff.
   - **Other 11 Professions**: keep core vanilla trades while adding Twilight Forest & Moonshine specialties (Torchberries, Mushgloom, Maze Wafer, Experiment 115, Liveroot, Firefly Jar, Moon Stone Shards/Blocks/Gear, Transformation Powder, Charm of Life/Keeping, Secret Pages, Twilight Boats, Moonworm Queen, Ore Magnet, Peacock Feather Fan, Twilight Embrace tipped arrows, Arctic Fur & Ironwood/Steeleaf gear).
 

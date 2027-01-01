@@ -437,6 +437,7 @@ public final class TwilightVillageStudio {
             case SHEPHERD_HOUSE -> "牧羊人屋";
             case FISHERMAN_COTTAGE -> "渔夫小屋";
             case ANIMAL_PEN -> "牲畜围栏";
+            case TWILIGHT_PORTAL -> "暮色传送门";
         };
     }
 }

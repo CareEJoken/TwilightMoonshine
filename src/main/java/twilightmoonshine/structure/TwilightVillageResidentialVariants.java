@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import twilightforest.init.TFBlocks;
+import twilightmoonshine.TwilightMoonshine;
 import twilightmoonshine.structure.TwilightVillageBlueprints.BuildingType;
 
 import static twilightmoonshine.structure.TwilightVillageBlueprints.*;
@@ -30,6 +31,7 @@ final class TwilightVillageResidentialVariants {
             case BIG_HOUSE -> variant == 1 ? buildBigHouseB() : buildBigHouseC();
             case ANIMAL_PEN -> variant == 1 ? buildAnimalPenB() : buildAnimalPenC();
             case FARM_PLOT -> variant == 1 ? buildFarmPlotB() : buildFarmPlotC();
+            case TWILIGHT_PORTAL -> variant == 1 ? buildTwilightPortalB() : buildTwilightPortalC();
             default -> throw new IllegalArgumentException("Not a residential type: " + type);
         };
     }
@@ -649,6 +651,117 @@ final class TwilightVillageResidentialVariants {
         bp.set(5, 4, 4, VoxelBlueprint.canopySlab(SlabType.BOTTOM));
 
         bp.addVillager(5, 1, 6, VillagerProfession.FARMER);
+        return bp;
+    }
+
+    // Variant 1: Twilight Oak Pergola Portal (暮色凉亭传送门)
+    private static VoxelBlueprint buildTwilightPortalB() {
+        VoxelBlueprint bp = new VoxelBlueprint(9, 8, 9, 4, false, true);
+        buildPortalPoolBase(bp);
+
+        // Wide welcoming oak stairs at front
+        bp.set(3, 1, 6, VoxelBlueprint.twilightOakStairs(Direction.NORTH, Half.BOTTOM));
+        bp.set(4, 1, 6, VoxelBlueprint.twilightOakStairs(Direction.NORTH, Half.BOTTOM));
+
+        // 4 stripped canopy posts + open slatted pergola roof (flat timber slats, no hip roof)
+        int[][] posts = {{1, 1}, {6, 1}, {1, 6}, {6, 6}};
+        for (int[] post : posts) {
+            bp.setCobble(post[0], 1, post[1]);
+            for (int y = 2; y <= 4; y++) {
+                bp.set(post[0], y, post[1], VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
+            }
+            bp.set(post[0], 5, post[1], VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
+        }
+        // Open pergola slats across Z at y=5
+        for (int x = 1; x <= 6; x++) {
+            bp.set(x, 5, 1, VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
+            bp.set(x, 5, 3, VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
+            bp.set(x, 5, 4, VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
+            bp.set(x, 5, 6, VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
+        }
+        for (int z = 2; z <= 5; z++) {
+            bp.set(1, 5, z, VoxelBlueprint.canopySlab(SlabType.BOTTOM));
+            bp.set(6, 5, z, VoxelBlueprint.canopySlab(SlabType.BOTTOM));
+        }
+
+        // Corner hanging lanterns & side wooden benches/planters
+        bp.set(2, 4, 2, hangingLantern());
+        bp.set(5, 4, 5, hangingLantern());
+        bp.set(1, 1, 3, VoxelBlueprint.twilightOakStairs(Direction.EAST, Half.BOTTOM));
+        bp.set(1, 1, 4, VoxelBlueprint.twilightOakStairs(Direction.EAST, Half.BOTTOM));
+        bp.set(6, 1, 3, VoxelBlueprint.twilightOakStairs(Direction.WEST, Half.BOTTOM));
+        bp.set(6, 1, 4, VoxelBlueprint.twilightOakStairs(Direction.WEST, Half.BOTTOM));
+        bp.set(3, 1, 1, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
+        bp.set(4, 1, 1, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
+
+        // Lush floral & mushroom rim around the 2x2 portal
+        bp.set(2, 2, 2, flower(2));
+        bp.set(3, 2, 2, flower(0));
+        bp.set(4, 2, 2, flower(3));
+        bp.set(5, 2, 2, fireflyJar());
+        bp.set(2, 2, 3, flower(1));
+        bp.set(2, 2, 4, flower(4));
+        bp.set(5, 2, 3, flower(4));
+        bp.set(5, 2, 4, flower(0));
+        bp.set(2, 2, 5, fireflyJar());
+        bp.set(5, 2, 5, flower(1));
+        return bp;
+    }
+
+    // Variant 2: Moonlit Standing-Stone Portal (古月石祭坛传送门)
+    private static VoxelBlueprint buildTwilightPortalC() {
+        VoxelBlueprint bp = new VoxelBlueprint(9, 8, 9, 4, false, true);
+        buildPortalPoolBase(bp);
+
+        BlockState moonRock = TwilightMoonshine.MOON_ROCK.get().defaultBlockState();
+        BlockState moonBrick = TwilightMoonshine.MOON_STONE.get().defaultBlockState();
+        BlockState moonSlab = TwilightMoonshine.MOON_STONE_SLAB.get().defaultBlockState();
+
+        // Moonstone brick front steps
+        bp.set(3, 1, 6, TwilightMoonshine.MOON_STONE_STAIRS.get().defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
+            .setValue(BlockStateProperties.HALF, Half.BOTTOM));
+        bp.set(4, 1, 6, TwilightMoonshine.MOON_STONE_STAIRS.get().defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
+            .setValue(BlockStateProperties.HALF, Half.BOTTOM));
+
+        // 4 weathered standing-stone obelisks with Moon Stone accents & top lanterns
+        int[][] obelisks = {{1, 1}, {6, 1}, {1, 6}, {6, 6}};
+        for (int idx = 0; idx < obelisks.length; idx++) {
+            int ox = obelisks[idx][0];
+            int oz = obelisks[idx][1];
+            bp.setCobble(ox, 1, oz);
+            bp.set(ox, 2, oz, moonBrick);
+            bp.set(ox, 3, oz, moonRock);
+            if (idx < 2) {
+                bp.set(ox, 4, oz, moonBrick);
+                bp.set(ox, 5, oz, standingLantern());
+            } else {
+                bp.set(ox, 4, oz, standingLantern());
+            }
+        }
+
+        // Back moonstone altar stone & low mossy border
+        bp.set(3, 1, 1, moonRock);
+        bp.set(4, 1, 1, moonRock);
+        bp.set(3, 2, 1, moonSlab);
+        bp.set(4, 2, 1, moonSlab);
+        bp.set(1, 1, 3, Blocks.MOSS_BLOCK.defaultBlockState());
+        bp.set(1, 1, 4, Blocks.MOSS_BLOCK.defaultBlockState());
+        bp.set(6, 1, 3, Blocks.MOSS_BLOCK.defaultBlockState());
+        bp.set(6, 1, 4, Blocks.MOSS_BLOCK.defaultBlockState());
+
+        // Ring of Twilight flowers & firefly jars
+        bp.set(2, 2, 2, fireflyJar());
+        bp.set(3, 2, 2, flower(4));
+        bp.set(4, 2, 2, flower(1));
+        bp.set(5, 2, 2, fireflyJar());
+        bp.set(2, 2, 3, flower(0));
+        bp.set(2, 2, 4, flower(2));
+        bp.set(5, 2, 3, flower(3));
+        bp.set(5, 2, 4, flower(0));
+        bp.set(2, 2, 5, flower(1));
+        bp.set(5, 2, 5, flower(2));
         return bp;
     }
 }
