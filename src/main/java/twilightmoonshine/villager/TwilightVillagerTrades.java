@@ -72,7 +72,7 @@ public final class TwilightVillagerTrades {
             return true;
         }
         if (profKey.equals(VillagerProfession.BUTCHER)) {
-            addButcherTrades(offers, tradeLevel, random);
+            addButcherTrades(offers, tradeLevel);
             return true;
         }
         return false;
@@ -171,7 +171,7 @@ public final class TwilightVillagerTrades {
         }
     }
 
-    private static void addButcherTrades(MerchantOffers offers, int tradeLevel, RandomSource random) {
+    private static void addButcherTrades(MerchantOffers offers, int tradeLevel) {
         switch (tradeLevel) {
             case 1 -> {
                 offers.add(buy(TFItems.RAW_VENISON.get(), 10, 1, 16, 2));
@@ -187,14 +187,8 @@ public final class TwilightVillagerTrades {
                 offers.add(sell(3, TFItems.MEEF_JERKY.get(), 4, 12, 10));
             }
             case 4 -> {
-                Item[] berries = {
-                    TFItems.RASPBERRY.get(),
-                    TFItems.BLUEBERRY.get(),
-                    TFItems.BLACKBERRY.get(),
-                    TFItems.DUSKBERRY.get()
-                };
-                offers.add(buy(berries[random.nextInt(berries.length)], 10, 1, 12, 30));
-                offers.add(sell(2, TFItems.BERRY_MEDLEY.get(), 2, 12, 15));
+                offers.add(buy(Items.MUTTON, 7, 1, 16, 30));
+                offers.add(sell(2, TFItems.COOKED_MEEF.get(), 4, 12, 15));
             }
             case 5 -> offers.add(sell(5, TFItems.MEEF_STROGANOFF.get(), 1, 12, 30));
             default -> {}
