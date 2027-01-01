@@ -108,7 +108,7 @@ public final class TwilightVillageBlueprints {
     private TwilightVillageBlueprints() {}
 
     public static int variantCount(BuildingType type) {
-        return VARIANTS_PER_TYPE;
+        return type == BuildingType.TWILIGHT_PORTAL ? 2 : VARIANTS_PER_TYPE;
     }
 
     public static synchronized VoxelBlueprint get(BuildingType type) {

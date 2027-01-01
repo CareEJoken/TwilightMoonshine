@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import twilightforest.init.TFBlocks;
-import twilightmoonshine.TwilightMoonshine;
 import twilightmoonshine.structure.TwilightVillageBlueprints.BuildingType;
 
 import static twilightmoonshine.structure.TwilightVillageBlueprints.*;
@@ -31,7 +30,7 @@ final class TwilightVillageResidentialVariants {
             case BIG_HOUSE -> variant == 1 ? buildBigHouseB() : buildBigHouseC();
             case ANIMAL_PEN -> variant == 1 ? buildAnimalPenB() : buildAnimalPenC();
             case FARM_PLOT -> variant == 1 ? buildFarmPlotB() : buildFarmPlotC();
-            case TWILIGHT_PORTAL -> variant == 1 ? buildTwilightPortalB() : buildTwilightPortalC();
+            case TWILIGHT_PORTAL -> buildTwilightPortalB();
             default -> throw new IllegalArgumentException("Not a residential type: " + type);
         };
     }
@@ -688,55 +687,6 @@ final class TwilightVillageResidentialVariants {
         bp.set(5, 2, 4, flower(0));
         bp.set(2, 2, 5, fireflyJar());
         bp.set(5, 2, 5, flower(1));
-        return bp;
-    }
-
-    // Variant 2: Open-Air Moonstone Portal Pool (古月石浅池传送门)
-    private static VoxelBlueprint buildTwilightPortalC() {
-        VoxelBlueprint bp = new VoxelBlueprint(9, 8, 9, 4, false, true);
-        buildPortalPoolBase(bp);
-
-        BlockState moonRock = TwilightMoonshine.MOON_ROCK.get().defaultBlockState();
-        BlockState moonBrick = TwilightMoonshine.MOON_STONE.get().defaultBlockState();
-        BlockState moonSlab = TwilightMoonshine.MOON_STONE_SLAB.get().defaultBlockState();
-
-        // Moonstone brick front steps
-        bp.set(3, 1, 6, TwilightMoonshine.MOON_STONE_STAIRS.get().defaultBlockState()
-            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
-            .setValue(BlockStateProperties.HALF, Half.BOTTOM));
-        bp.set(4, 1, 6, TwilightMoonshine.MOON_STONE_STAIRS.get().defaultBlockState()
-            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
-            .setValue(BlockStateProperties.HALF, Half.BOTTOM));
-
-        // Low 1-block moonstone corner plinths with lanterns (no tall pillars, no roof)
-        int[][] corners = {{1, 1}, {6, 1}, {1, 6}, {6, 6}};
-        for (int[] corner : corners) {
-            bp.set(corner[0], 1, corner[1], moonBrick);
-        }
-        bp.set(1, 2, 1, standingLantern());
-        bp.set(6, 2, 1, standingLantern());
-
-        // Back moonstone altar stone & low mossy border
-        bp.set(3, 1, 1, moonRock);
-        bp.set(4, 1, 1, moonRock);
-        bp.set(3, 2, 1, moonSlab);
-        bp.set(4, 2, 1, moonSlab);
-        bp.set(1, 1, 3, Blocks.MOSS_BLOCK.defaultBlockState());
-        bp.set(1, 1, 4, Blocks.MOSS_BLOCK.defaultBlockState());
-        bp.set(6, 1, 3, Blocks.MOSS_BLOCK.defaultBlockState());
-        bp.set(6, 1, 4, Blocks.MOSS_BLOCK.defaultBlockState());
-
-        // Ring of Twilight flowers & firefly jars
-        bp.set(2, 2, 2, fireflyJar());
-        bp.set(3, 2, 2, flower(4));
-        bp.set(4, 2, 2, flower(1));
-        bp.set(5, 2, 2, fireflyJar());
-        bp.set(2, 2, 3, flower(0));
-        bp.set(2, 2, 4, flower(2));
-        bp.set(5, 2, 3, flower(3));
-        bp.set(5, 2, 4, flower(0));
-        bp.set(2, 2, 5, flower(1));
-        bp.set(5, 2, 5, flower(2));
         return bp;
     }
 }
