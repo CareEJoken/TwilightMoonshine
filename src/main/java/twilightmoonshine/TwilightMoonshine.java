@@ -61,7 +61,7 @@ import twilightmoonshine.item.MoonStoneAxeItem;
 import twilightmoonshine.item.MoonStoneSwordItem;
 import twilightmoonshine.item.MoonStoneTools;
 import twilightmoonshine.item.MoonshineItem;
-// TODO 月之铃（未完成）：import twilightmoonshine.item.MoonBellItem;
+import twilightmoonshine.item.MoonBellItem;
 import twilightmoonshine.item.SecretPageItem;
 import twilightmoonshine.item.recipe.PotionArrowRecipe;
 import twilightmoonshine.item.recipe.SecretRecipe;
@@ -238,10 +238,8 @@ public class TwilightMoonshine {
     public static final DeferredHolder<Item, Item> TWILIGHT_PLANT_EXTRACT =
         ITEMS.register("twilight_plant_extract", () -> new Item(itemProperties("twilight_plant_extract")));
 
-    // TODO 月之铃（未完成，临时禁用）：
-    // 月之铃：右键切换暮色森林"月光"（月亮出现 + 天光提升）
-    // public static final DeferredHolder<Item, Item> MOON_BELL =
-    //     ITEMS.register("moon_bell", () -> new MoonBellItem(itemProperties("moon_bell").stacksTo(1)));
+    public static final DeferredHolder<Item, Item> MOON_BELL =
+        ITEMS.register("moon_bell", () -> new MoonBellItem(itemProperties("moon_bell").stacksTo(1).rarity(Rarity.RARE)));
 
     // 月光私酿：饮后 8 分钟抗火+水肺+夜视；由月兔用三种药水交换获得
     public static final DeferredHolder<Item, MoonshineItem> MOONSHINE =
@@ -439,10 +437,8 @@ public class TwilightMoonshine {
     public static final DeferredHolder<CriterionTrigger<?>, EmbraceProximityTrigger> MOON_RABBIT_INFLATE_TRIGGER =
         CRITERION_TRIGGERS.register("moon_rabbit_inflate", EmbraceProximityTrigger::new);
 
-    // TODO 满月终临（未完成，临时禁用）：
-    // 满月终临：在暮色森林中成功使用一次月之铃（MoonBellItem.use 服务端分支）
-    // public static final DeferredHolder<CriterionTrigger<?>, EmbraceProximityTrigger> MOON_BELL_USED_TRIGGER =
-    //     CRITERION_TRIGGERS.register("moon_bell_used", EmbraceProximityTrigger::new);
+    public static final DeferredHolder<CriterionTrigger<?>, EmbraceProximityTrigger> MOON_BELL_USED_TRIGGER =
+        CRITERION_TRIGGERS.register("moon_bell_used", EmbraceProximityTrigger::new);
 
     // 光之川：发光状态下靠近迷雾狼/游魂 4 格内（RecipeLearningEvents.checkAlloyFromLuredMobs 纯靠近判据）
     public static final DeferredHolder<CriterionTrigger<?>, EmbraceProximityTrigger> LURE_APPROACH_TRIGGER =

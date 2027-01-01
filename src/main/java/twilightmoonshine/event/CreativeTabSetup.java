@@ -50,7 +50,7 @@ public class CreativeTabSetup {
         event.accept(SecretPageItem.recipeCard(RecipeKnowledge.GLOW_ESSENCE));
         event.accept(SecretPageItem.recipeCard(RecipeKnowledge.ALLOY));
 
-        // TODO 月之铃（未完成，临时禁用）：event.accept(TwilightMoonshine.MOON_BELL.get());
+        event.accept(TwilightMoonshine.MOON_BELL.get());
         event.accept(TwilightMoonshine.MOON_RABBIT_TROPHY.get());
         event.accept(TwilightMoonshine.MUSHROOM_KING_TROPHY.get());
         event.accept(TwilightMoonshine.MOON_RABBIT_SPAWN_EGG.get());
