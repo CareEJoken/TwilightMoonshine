@@ -9,6 +9,7 @@
     "LandmarkGridPlacementMixin",
     "LegacyLandmarkPlacementsMixin",
     "MixinLevel",
+    "MixinServerLevel",
     "MushroomTowerBridgeComponentMixin",
     "MushroomTowerMainBridgeComponentMixin",
     "MushroomTowerMainComponentMixin",
@@ -18,9 +19,7 @@
     "VillagerTradesMixin"
   ],
   "client": [
-    "MixinLightTexture",
-    "SkyRendererAccessor",
-    "LevelRendererAccessor"
+    "MixinClientLevel"
   ],
   "injectors": {
     "defaultRequire": 1
