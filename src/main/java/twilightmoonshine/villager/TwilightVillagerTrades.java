@@ -92,7 +92,7 @@ public final class TwilightVillagerTrades {
         RandomSource random = villager.getRandom();
 
         if (profKey.equals(VillagerProfession.FARMER)) {
-            addFarmerTrades(offers, tradeLevel, random);
+            addFarmerTrades(offers, tradeLevel);
         } else if (profKey.equals(VillagerProfession.CLERIC)) {
             addClericTrades(offers, tradeLevel);
         } else if (profKey.equals(VillagerProfession.LIBRARIAN)) {
@@ -201,17 +201,9 @@ public final class TwilightVillagerTrades {
         }
     }
 
-    private static void addFarmerTrades(MerchantOffers offers, int tradeLevel, RandomSource random) {
+    private static void addFarmerTrades(MerchantOffers offers, int tradeLevel) {
         switch (tradeLevel) {
-            case 1 -> {
-                Item berry = random.nextBoolean() ? TFItems.RASPBERRY.get() : TFItems.BLUEBERRY.get();
-                offers.add(buy(berry, 16, 1, 16, 2));
-            }
-            case 2 -> {
-                Item berry = random.nextBoolean() ? TFItems.BLACKBERRY.get() : TFItems.DUSKBERRY.get();
-                offers.add(buy(berry, 16, 1, 16, 5));
-                offers.add(sell(2, TFItems.TORCHBERRIES.get(), 6, 12, 5));
-            }
+            case 2 -> offers.add(sell(2, TFItems.TORCHBERRIES.get(), 6, 12, 5));
             case 3 -> offers.add(sell(2, TFBlocks.MUSHGLOOM.get(), 4, 12, 10));
             case 4 -> offers.add(sell(3, TFItems.MAZE_WAFER.get(), 6, 12, 15));
             case 5 -> offers.add(sell(10, TFItems.EXPERIMENT_115.get(), 1, 4, 30));
