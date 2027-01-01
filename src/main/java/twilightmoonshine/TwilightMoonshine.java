@@ -265,37 +265,37 @@ public class TwilightMoonshine {
     public static final DeferredHolder<Item, StandingAndWallBlockItem> MOON_RABBIT_TROPHY =
         ITEMS.register("moon_rabbit_trophy", () -> new StandingAndWallBlockItem(
             MOON_RABBIT_TROPHY_BLOCK.get(), MOON_RABBIT_WALL_TROPHY_BLOCK.get(),
-            Direction.DOWN, itemProperties("moon_rabbit_trophy").rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build())));
+            Direction.DOWN, blockItemProperties("moon_rabbit_trophy").rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build())));
 
     public static final DeferredHolder<Item, StandingAndWallBlockItem> MUSHROOM_KING_TROPHY =
         ITEMS.register("mushroom_king_trophy", () -> new StandingAndWallBlockItem(
             MUSHROOM_KING_TROPHY_BLOCK.get(), MUSHROOM_KING_WALL_TROPHY_BLOCK.get(),
-            Direction.DOWN, itemProperties("mushroom_king_trophy").rarity(Rarity.RARE).component(net.minecraft.core.component.DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build())));
+            Direction.DOWN, blockItemProperties("mushroom_king_trophy").rarity(Rarity.RARE).component(net.minecraft.core.component.DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build())));
 
     // --- Moon stone family items ---
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_ITEM =
-        ITEMS.register("moon_stone", () -> new BlockItem(MOON_STONE.get(), itemProperties("moon_stone")));
+        ITEMS.register("moon_stone", () -> new BlockItem(MOON_STONE.get(), blockItemProperties("moon_stone")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_STAIRS_ITEM =
-        ITEMS.register("moon_stone_stairs", () -> new BlockItem(MOON_STONE_STAIRS.get(), itemProperties("moon_stone_stairs")));
+        ITEMS.register("moon_stone_stairs", () -> new BlockItem(MOON_STONE_STAIRS.get(), blockItemProperties("moon_stone_stairs")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_SLAB_ITEM =
-        ITEMS.register("moon_stone_slab", () -> new BlockItem(MOON_STONE_SLAB.get(), itemProperties("moon_stone_slab")));
+        ITEMS.register("moon_stone_slab", () -> new BlockItem(MOON_STONE_SLAB.get(), blockItemProperties("moon_stone_slab")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_WALL_ITEM =
-        ITEMS.register("moon_stone_wall", () -> new BlockItem(MOON_STONE_WALL.get(), itemProperties("moon_stone_wall")));
+        ITEMS.register("moon_stone_wall", () -> new BlockItem(MOON_STONE_WALL.get(), blockItemProperties("moon_stone_wall")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_ROCK_ITEM =
-        ITEMS.register("moon_rock", () -> new BlockItem(MOON_ROCK.get(), itemProperties("moon_rock")));
+        ITEMS.register("moon_rock", () -> new BlockItem(MOON_ROCK.get(), blockItemProperties("moon_rock")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_ROCK_STAIRS_ITEM =
-        ITEMS.register("moon_rock_stairs", () -> new BlockItem(MOON_ROCK_STAIRS.get(), itemProperties("moon_rock_stairs")));
+        ITEMS.register("moon_rock_stairs", () -> new BlockItem(MOON_ROCK_STAIRS.get(), blockItemProperties("moon_rock_stairs")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_ROCK_SLAB_ITEM =
-        ITEMS.register("moon_rock_slab", () -> new BlockItem(MOON_ROCK_SLAB.get(), itemProperties("moon_rock_slab")));
+        ITEMS.register("moon_rock_slab", () -> new BlockItem(MOON_ROCK_SLAB.get(), blockItemProperties("moon_rock_slab")));
 
     public static final DeferredHolder<Item, BlockItem> MOON_ROCK_WALL_ITEM =
-        ITEMS.register("moon_rock_wall", () -> new BlockItem(MOON_ROCK_WALL.get(), itemProperties("moon_rock_wall")));
+        ITEMS.register("moon_rock_wall", () -> new BlockItem(MOON_ROCK_WALL.get(), blockItemProperties("moon_rock_wall")));
 
     // 月石碎片堆：9 个碎片压缩合成（参考 TF 装甲碎片堆），烧炼成月石砖
     public static final DeferredHolder<Item, Item> MOON_STONE_SHARD_PILE =
@@ -539,6 +539,10 @@ public class TwilightMoonshine {
     private static Item.Properties itemProperties(String id) {
         return new Item.Properties().setId(net.minecraft.resources.ResourceKey.create(Registries.ITEM,
             Identifier.fromNamespaceAndPath(MODID, id)));
+    }
+
+    private static Item.Properties blockItemProperties(String id) {
+        return itemProperties(id).useBlockDescriptionPrefix();
     }
 
     private static BlockBehaviour.Properties blockProperties(String id) {

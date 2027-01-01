@@ -30,6 +30,7 @@ public class MoonStoneAxeItem extends AxeItem {
 
     @Override
     public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
-        builder.accept(Component.translatable("tooltip.twilightmoonshine.moon_stone_axe").withStyle(ChatFormatting.AQUA));
+        builder.accept(Component.translatable("tooltip.twilightmoonshine.moon_stone_axe.line1").withStyle(ChatFormatting.AQUA));
+        builder.accept(Component.translatable("tooltip.twilightmoonshine.moon_stone_axe.line2").withStyle(ChatFormatting.AQUA));
     }
 }

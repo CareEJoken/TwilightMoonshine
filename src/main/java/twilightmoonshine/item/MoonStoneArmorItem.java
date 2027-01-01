@@ -48,6 +48,7 @@ public class MoonStoneArmorItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
-        builder.accept(Component.translatable("tooltip.twilightmoonshine.moon_stone_armor").withStyle(ChatFormatting.AQUA));
+        builder.accept(Component.translatable("tooltip.twilightmoonshine.moon_stone_armor.line1").withStyle(ChatFormatting.AQUA));
+        builder.accept(Component.translatable("tooltip.twilightmoonshine.moon_stone_armor.line2").withStyle(ChatFormatting.AQUA));
     }
 }
