@@ -133,8 +133,10 @@ public final class MushroomTowerDecor {
 				theme = (i + rand.nextInt(NORMAL_THEMES)) % NORMAL_THEMES;
 			}
 
+			int ceilingY = (i == floors - 1) ? height : (floor + FLOOR_HEIGHT);
+
 			refinishFloor(access, world, sbb, c, hollow, floor, theme, ladderX, ladderZ, rand);
-			decorateRoomLights(access, world, sbb, c, hollow, k, floor, size, theme, ladderX, ladderZ);
+			decorateRoomLights(access, world, sbb, c, hollow, k, ceilingY - 1, size, theme, ladderX, ladderZ);
 			decorateRoomTheme(access, world, sbb, c, hollow, k, floor, size, theme, isSpawnerFloor, isBossFloor, ladderX, ladderZ, openings, rand);
 
 			if (isSpawnerFloor) {
@@ -252,7 +254,7 @@ public final class MushroomTowerDecor {
 	}
 
 	private static void decorateRoomLights(TFStructureComponentOldAccessor access, WorldGenLevel world, BoundingBox sbb,
-										   int c, int hollow, int k, int floor, int size, int theme,
+										   int c, int hollow, int k, int lanternY, int size, int theme,
 										   int ladderX, int ladderZ) {
 		BlockState lantern = (theme == THEME_TREASURE || theme == THEME_SPORE_LAIR)
 			? HANGING_SOUL_LANTERN : HANGING_LANTERN;
@@ -262,7 +264,7 @@ public final class MushroomTowerDecor {
 				int lx = c + sx * offset;
 				int lz = c + sz * offset;
 				if (isInsideRoom(lx, lz, c, hollow) && !(lx == ladderX && lz == ladderZ)) {
-					access.twilightmoonshine$placeBlock(world, lantern, lx, floor + 3, lz, sbb);
+					access.twilightmoonshine$placeBlock(world, lantern, lx, lanternY, lz, sbb);
 				}
 			}
 		}
