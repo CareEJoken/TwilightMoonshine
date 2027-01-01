@@ -10,7 +10,7 @@ Major content update available for both **Minecraft 26.3** (NeoForge 26.3.0.100+
 - **Revamped Mushroom Castle interiors & loot**: rebuilt room layouts with mushroom-stem detailing, corrected trapdoor states and corridor fence connections, ceiling-aligned hanging lanterns, and enriched tiered treasure/library/common chest loot.
 
 ### Twilight Village & Twilight Villagers
-- **Twilight Village**: brand-new village structure generating in Twilight Clearing biomes, built with Twilight Oak, stripped Canopy Wood, cobblestone, mossy cobblestone, brick chimneys, dirt-path organic roads, plaza/well, roadside props, village livestock (Bighorn Sheep, Deer, Wild Boar), and a guaranteed **Twilight Forest Portal** shrine (3 variants: Mossy Stone Arch, Twilight Oak Pergola, Moonlit Standing-Stone).
+- **Twilight Village**: brand-new village structure generating in Twilight Clearing biomes, built with Twilight Oak, stripped Canopy Wood, cobblestone, mossy cobblestone, brick chimneys, dirt-path organic roads, plaza/well, roadside props, village livestock (Bighorn Sheep, Deer, Wild Boar), and a guaranteed **Twilight Forest Portal** pool (2 open-air variants: Mossy Stone Pool and Twilight Oak Garden Pool).
 - **Blue Twilight Portal Texture**: refreshed the Twilight Forest Portal block with a moonlit sapphire-blue animated texture without affecting vanilla Nether Portals.
 - **Custom Twilight Villagers & Zombie Villagers**: new Twilight Forest floral-garland & vine-embroidered villager skins (adult & baby), custom Twilight Village map icon, and working villager schedules inside the timeless Twilight Forest dimension.
 - **13-Profession Specialty Trades** (Twilight villagers only; Overworld villagers unaffected):
@@ -22,6 +22,7 @@ Major content update available for both **Minecraft 26.3** (NeoForge 26.3.0.100+
 - **Moon Stone & Moon Stone Bricks**: separate **Moon Rock (`moon_rock`)** and **Moon Stone Bricks (`moon_stone`)** block families (full block, stairs, slab, wall) with refreshed seamless textures.
 - **Moon Stone Tools & Weapons**: Sword, Pickaxe, Axe, Shovel, and Hoe crafted from Moon Stone Bricks; Sword & Axe inflict Glowing and deal bonus damage to Glowing targets or under moonlight/night.
 - **Moon Stone Armor**: full 4-piece armor set granting moonlit Night Vision in darkness / Twilight Forest and Speed I under moonlight or night.
+- **Moon Bell (Reworked)**: craftable with Gold Ingot, Moon Stone Bricks, and Twilight Glow Essence, featuring a redesigned 16×16 icon; right-clicking in the Twilight Forest toggles Overworld day-night cycles and weather (sun/moon phases, sky & fog transitions, rain, and thunder) through native `EnvironmentAttributeSystem` hooks, compatible with both vanilla and shader packs.
 
 ### Fixes & Compatibility
 - Added **Minecraft 26.3 / NeoForge 26.3.0.100 / Twilight Forest 4.11.4066** support on the `26.3` branch while maintaining **Minecraft 26.1.2** on the `26.1.2` branch.
