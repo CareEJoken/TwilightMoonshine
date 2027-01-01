@@ -4,7 +4,7 @@
   "key": {
     "G": "minecraft:gold_ingot",
     "M": "twilightmoonshine:moon_stone_brick",
-    "E": "twilightmoonshine:glow_essence"
+    "E": "twilightmoonshine:twilight_glow_essence"
   },
   "pattern": [
     " G ",
