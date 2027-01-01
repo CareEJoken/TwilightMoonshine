@@ -157,7 +157,7 @@ public final class TwilightVillagerTrades {
                     "item.twilightmoonshine.map.mushroom_tower",
                     20
                 ));
-                offers.add(sell(3, TFItems.FIREFLY_JAR.get(), 1, 12, 15));
+                offers.add(buy(TFItems.FIREFLY_JAR.get(), 1, 1, 12, 15));
             }
             case 5 -> {
                 if (random.nextBoolean()) {

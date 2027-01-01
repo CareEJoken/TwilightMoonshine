@@ -1,5 +1,33 @@
 # The Twilight Moonshine Changelog
 
+## 1.1.0 - Minecraft 26.3 & 26.1.2 (NeoForge)
+
+Major content update available for both **Minecraft 26.3** (NeoForge 26.3.0.100+, Twilight Forest 4.11.4066+) and **Minecraft 26.1.2** (NeoForge 26.1.2.112+, Twilight Forest 4.9.3850).
+
+### Mushroom Castle Overhaul, Mushroom Monsters & Mushroom King Boss
+- **Mushroom King Boss**: new glowing purple-and-gold hovering boss spawning at the top of each Mushroom Castle, featuring straight tiered cap, single-eye golden core, gradient glowing tendrils, spore nova & minion summoning attacks, custom sound effects/subtitles, boss loot table, and a collectible **Mushroom King Trophy** (standing & wall variants).
+- **Mushroom Monsters**: new hostile mushroom mobs inhabiting the Mushroom Castle, complete with custom animations, spore attacks, Mushgloom variant, sound effects, subtitles, and loot table.
+- **Revamped Mushroom Castle interiors & loot**: rebuilt room layouts with mushroom-stem detailing, corrected trapdoor states and corridor fence connections, ceiling-aligned hanging lanterns, and enriched tiered treasure/library/common chest loot.
+
+### Twilight Village & Twilight Villagers
+- **Twilight Village**: brand-new village structure generating in Twilight Clearing biomes, built with Twilight Oak, stripped Canopy Wood, cobblestone, mossy cobblestone, brick chimneys, dirt-path organic roads, plaza/well, roadside props, and village livestock (Bighorn Sheep, Deer, Wild Boar).
+- **Custom Twilight Villagers & Zombie Villagers**: new Twilight Forest floral-garland & vine-embroidered villager skins (adult & baby), custom Twilight Village map icon, and working villager schedules inside the timeless Twilight Forest dimension.
+- **13-Profession Specialty Trades** (Twilight villagers only; Overworld villagers unaffected):
+  - **Cartographer**: sells custom explorer maps for **Large Hollow Hills**, **Lake Willow (Quest Island)** (with a new 8×8 map icon), and **Mushroom Castles**, plus Magic/Maze/Ore maps and Magic Map Focus; buys Raven Feathers (2→1 Emerald) and Firefly Jars (1→1 Emerald).
+  - **Butcher**: buys Raw Venison, Porkchop, Raw Meef, and Mutton; sells Cooked Venison, Venison Jerky, Meef Jerky, Cooked Meef, and Meef Stroganoff.
+  - **Other 11 Professions**: keep core vanilla trades while adding Twilight Forest & Moonshine specialties (Torchberries, Mushgloom, Maze Wafer, Experiment 115, Liveroot, Firefly Jar, Moon Stone Shards/Blocks/Gear, Transformation Powder, Charm of Life/Keeping, Secret Pages, Twilight Boats, Moonworm Queen, Ore Magnet, Peacock Feather Fan, Twilight Embrace tipped arrows, Arctic Fur & Ironwood/Steeleaf gear).
+
+### Moon Stone Equipment & Building Sets
+- **Moon Stone & Moon Stone Bricks**: separate **Moon Rock (`moon_rock`)** and **Moon Stone Bricks (`moon_stone`)** block families (full block, stairs, slab, wall) with refreshed seamless textures.
+- **Moon Stone Tools & Weapons**: Sword, Pickaxe, Axe, Shovel, and Hoe crafted from Moon Stone Bricks; Sword & Axe inflict Glowing and deal bonus damage to Glowing targets or under moonlight/night.
+- **Moon Stone Armor**: full 4-piece armor set granting moonlit Night Vision in darkness / Twilight Forest and Speed I under moonlight or night.
+
+### Fixes & Compatibility
+- Added **Minecraft 26.3 / NeoForge 26.3.0.100 / Twilight Forest 4.11.4066** support on the `26.3` branch while maintaining **Minecraft 26.1.2** on the `26.1.2` branch.
+- Fixed missing item localization on all 8 Moon Stone / Moon Stone Bricks block items (`useBlockDescriptionPrefix()`).
+- Fixed MC 26.3 worldgen hang caused by `mushroom_tower.json` spawn count schema and removed obsolete `filled_map_markings` from `secret_page.json`.
+- Fixed Moon Rabbit bugs, trophy rotation clipping, and secret recipe/potion progression balance (refined Glow Essence secret recipe material pool).
+
 ## 1.0.1 - Minecraft 26.1.2 (NeoForge)
 
 - Ported to Minecraft 26.1.2, NeoForge 26.1.2.112 and the official Twilight Forest 4.9.3850 release.
