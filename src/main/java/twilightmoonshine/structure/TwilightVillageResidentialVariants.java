@@ -654,7 +654,7 @@ final class TwilightVillageResidentialVariants {
         return bp;
     }
 
-    // Variant 1: Twilight Oak Pergola Portal (暮色凉亭传送门)
+    // Variant 1: Open-Air Twilight Oak Garden Portal Pool (暮色木阶花池传送门)
     private static VoxelBlueprint buildTwilightPortalB() {
         VoxelBlueprint bp = new VoxelBlueprint(9, 8, 9, 4, false, true);
         buildPortalPoolBase(bp);
@@ -663,30 +663,13 @@ final class TwilightVillageResidentialVariants {
         bp.set(3, 1, 6, VoxelBlueprint.twilightOakStairs(Direction.NORTH, Half.BOTTOM));
         bp.set(4, 1, 6, VoxelBlueprint.twilightOakStairs(Direction.NORTH, Half.BOTTOM));
 
-        // 4 stripped canopy posts + open slatted pergola roof (flat timber slats, no hip roof)
-        int[][] posts = {{1, 1}, {6, 1}, {1, 6}, {6, 6}};
-        for (int[] post : posts) {
-            bp.setCobble(post[0], 1, post[1]);
-            for (int y = 2; y <= 4; y++) {
-                bp.set(post[0], y, post[1], VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
-            }
-            bp.set(post[0], 5, post[1], VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
+        // Low wooden corner curbs + side oak benches & low fences (no pillars, no roof)
+        int[][] corners = {{1, 1}, {6, 1}, {1, 6}, {6, 6}};
+        for (int[] corner : corners) {
+            bp.set(corner[0], 1, corner[1], VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
         }
-        // Open pergola slats across Z at y=5
-        for (int x = 1; x <= 6; x++) {
-            bp.set(x, 5, 1, VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
-            bp.set(x, 5, 3, VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
-            bp.set(x, 5, 4, VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
-            bp.set(x, 5, 6, VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
-        }
-        for (int z = 2; z <= 5; z++) {
-            bp.set(1, 5, z, VoxelBlueprint.canopySlab(SlabType.BOTTOM));
-            bp.set(6, 5, z, VoxelBlueprint.canopySlab(SlabType.BOTTOM));
-        }
-
-        // Corner hanging lanterns & side wooden benches/planters
-        bp.set(2, 4, 2, hangingLantern());
-        bp.set(5, 4, 5, hangingLantern());
+        bp.set(1, 2, 6, standingLantern());
+        bp.set(6, 2, 1, standingLantern());
         bp.set(1, 1, 3, VoxelBlueprint.twilightOakStairs(Direction.EAST, Half.BOTTOM));
         bp.set(1, 1, 4, VoxelBlueprint.twilightOakStairs(Direction.EAST, Half.BOTTOM));
         bp.set(6, 1, 3, VoxelBlueprint.twilightOakStairs(Direction.WEST, Half.BOTTOM));
@@ -708,7 +691,7 @@ final class TwilightVillageResidentialVariants {
         return bp;
     }
 
-    // Variant 2: Moonlit Standing-Stone Portal (古月石祭坛传送门)
+    // Variant 2: Open-Air Moonstone Portal Pool (古月石浅池传送门)
     private static VoxelBlueprint buildTwilightPortalC() {
         VoxelBlueprint bp = new VoxelBlueprint(9, 8, 9, 4, false, true);
         buildPortalPoolBase(bp);
@@ -725,21 +708,13 @@ final class TwilightVillageResidentialVariants {
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
             .setValue(BlockStateProperties.HALF, Half.BOTTOM));
 
-        // 4 weathered standing-stone obelisks with Moon Stone accents & top lanterns
-        int[][] obelisks = {{1, 1}, {6, 1}, {1, 6}, {6, 6}};
-        for (int idx = 0; idx < obelisks.length; idx++) {
-            int ox = obelisks[idx][0];
-            int oz = obelisks[idx][1];
-            bp.setCobble(ox, 1, oz);
-            bp.set(ox, 2, oz, moonBrick);
-            bp.set(ox, 3, oz, moonRock);
-            if (idx < 2) {
-                bp.set(ox, 4, oz, moonBrick);
-                bp.set(ox, 5, oz, standingLantern());
-            } else {
-                bp.set(ox, 4, oz, standingLantern());
-            }
+        // Low 1-block moonstone corner plinths with lanterns (no tall pillars, no roof)
+        int[][] corners = {{1, 1}, {6, 1}, {1, 6}, {6, 6}};
+        for (int[] corner : corners) {
+            bp.set(corner[0], 1, corner[1], moonBrick);
         }
+        bp.set(1, 2, 1, standingLantern());
+        bp.set(6, 2, 1, standingLantern());
 
         // Back moonstone altar stone & low mossy border
         bp.set(3, 1, 1, moonRock);

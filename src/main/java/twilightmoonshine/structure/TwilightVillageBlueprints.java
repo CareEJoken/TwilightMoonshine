@@ -1227,7 +1227,7 @@ public final class TwilightVillageBlueprints {
         }
     }
 
-    // Variant 0: Mossy Stone Arch Portal (林间花环石门传送门)
+    // Variant 0: Open-Air Mossy Stone Portal Pool (林间花环石池传送门)
     private static VoxelBlueprint buildTwilightPortal() {
         VoxelBlueprint bp = new VoxelBlueprint(9, 8, 9, 4, false, true);
         buildPortalPoolBase(bp);
@@ -1236,27 +1236,13 @@ public final class TwilightVillageBlueprints {
         bp.set(3, 1, 6, VoxelBlueprint.cobbleStairState(3, 1, 6, Direction.NORTH, Half.BOTTOM));
         bp.set(4, 1, 6, VoxelBlueprint.cobbleStairState(4, 1, 6, Direction.NORTH, Half.BOTTOM));
 
-        // 4 corner mossy-cobble & stone-brick arch pillars
+        // Low 1-block mossy-cobble corner curbs with lanterns (no tall pillars, no roof)
         int[][] corners = {{1, 1}, {6, 1}, {1, 6}, {6, 6}};
         for (int[] corner : corners) {
             bp.setCobble(corner[0], 1, corner[1]);
-            bp.setStoneBrick(corner[0], 2, corner[1]);
-            bp.set(corner[0], 3, corner[1], VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
-            bp.set(corner[0], 4, corner[1], VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
-            bp.set(corner[0], 5, corner[1], VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
         }
-
-        // Timber arch beams spanning left/right & front/back
-        for (int x = 2; x <= 5; x++) {
-            bp.set(x, 4, 1, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
-            bp.set(x, 4, 6, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
-        }
-        for (int z = 2; z <= 5; z++) {
-            bp.set(1, 4, z, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Z));
-            bp.set(6, 4, z, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Z));
-        }
-        bp.set(3, 3, 6, hangingLantern());
-        bp.set(4, 3, 1, hangingLantern());
+        bp.set(1, 2, 1, standingLantern());
+        bp.set(6, 2, 6, standingLantern());
 
         // Flowers & firefly jars around the grass rim
         bp.set(2, 2, 2, fireflyJar());
