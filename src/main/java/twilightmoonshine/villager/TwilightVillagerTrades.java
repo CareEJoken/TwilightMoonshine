@@ -132,6 +132,7 @@ public final class TwilightVillagerTrades {
                     TAG_LARGE_HOLLOW_HILL,
                     TFMapDecorations.LARGE_HOLLOW_HILL,
                     "item.twilightmoonshine.map.large_hollow_hill",
+                    "large_hollow_hill_map",
                     10
                 ));
             }
@@ -144,6 +145,7 @@ public final class TwilightVillagerTrades {
                     TAG_QUEST_ISLAND,
                     TwilightMoonshine.QUEST_ISLAND,
                     "item.twilightmoonshine.map.quest_island",
+                    "quest_island_map",
                     15
                 ));
             }
@@ -155,6 +157,7 @@ public final class TwilightVillagerTrades {
                     TAG_MUSHROOM_TOWER,
                     TwilightMoonshine.MUSHROOM_TOWER,
                     "item.twilightmoonshine.map.mushroom_tower",
+                    "mushroom_tower_map",
                     20
                 ));
                 offers.add(buy(TFItems.FIREFLY_JAR.get(), 1, 1, 12, 15));
@@ -417,7 +420,7 @@ public final class TwilightVillagerTrades {
     private static MerchantOffer createExplorerMapOffer(ServerLevel level, BlockPos origin, int emeraldCost,
                                                         TagKey<Structure> targetTag,
                                                         Holder<MapDecorationType> decoration,
-                                                        String translationKey, int xp) {
+                                                        String translationKey, String itemModelName, int xp) {
         BlockPos target = level.findNearestMapStructure(targetTag, origin, 100, true);
         if (target == null) {
             target = level.findNearestMapStructure(targetTag, origin, 100, false);
@@ -429,6 +432,7 @@ public final class TwilightVillagerTrades {
         MapItem.renderBiomePreviewMap(level, map);
         MapItemSavedData.addTargetDecoration(map, target, "+", decoration);
         map.set(DataComponents.ITEM_NAME, Component.translatable(translationKey));
+        map.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, itemModelName));
         return new MerchantOffer(
             new ItemCost(Items.EMERALD, emeraldCost),
             Optional.of(new ItemCost(Items.COMPASS, 1)),

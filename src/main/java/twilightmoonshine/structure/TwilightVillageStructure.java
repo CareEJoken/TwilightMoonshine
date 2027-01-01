@@ -931,8 +931,9 @@ public class TwilightVillageStructure extends LandmarkStructure {
     }
 
     private static List<BuildingType> pickVillageRoster(RandomSource random) {
-        List<BuildingType> roster = new ArrayList<>(18);
+        List<BuildingType> roster = new ArrayList<>(19);
         roster.add(BuildingType.BIG_HOUSE);
+        roster.add(BuildingType.TWILIGHT_PORTAL);
 
         BuildingType civic = random.nextBoolean() ? BuildingType.LIBRARY : BuildingType.TEMPLE;
         BuildingType[] smithPool = {
