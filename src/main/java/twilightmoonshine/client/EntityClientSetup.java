@@ -5,9 +5,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraft.resources.Identifier;
 import twilightforest.client.model.entity.FireBeetleModel;
 import twilightmoonshine.TwilightMoonshine;
+import twilightmoonshine.client.particle.BluePortalParticle;
 import twilightmoonshine.client.renderer.*;
 @EventBusSubscriber(modid = TwilightMoonshine.MODID, value = Dist.CLIENT)
 public final class EntityClientSetup {
@@ -37,5 +39,9 @@ public final class EntityClientSetup {
     @SubscribeEvent
     public static void registerTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
         event.register(Identifier.fromNamespaceAndPath(TwilightMoonshine.MODID, "potion"), MoonshinePotionTint.CODEC);
+    }
+    @SubscribeEvent
+    public static void registerParticles(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(TwilightMoonshine.BLUE_PORTAL.get(), BluePortalParticle.Provider::new);
     }
 }

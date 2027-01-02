@@ -3,6 +3,8 @@ package twilightmoonshine;
 import com.mojang.logging.LogUtils;
 import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -471,6 +473,12 @@ public class TwilightMoonshine {
     public static final DeferredRegister<SoundEvent> SOUNDS =
         DeferredRegister.create(Registries.SOUND_EVENT, MODID);
 
+    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
+        DeferredRegister.create(Registries.PARTICLE_TYPE, MODID);
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLUE_PORTAL =
+        PARTICLE_TYPES.register("blue_portal", () -> new SimpleParticleType(false));
+
     public static final DeferredHolder<SoundEvent, SoundEvent> MOON_RABBIT_AMBIENT =
         SOUNDS.register("moon_rabbit.ambient", () -> SoundEvent.createVariableRangeEvent(
             Identifier.fromNamespaceAndPath(MODID, "moon_rabbit.ambient")));
@@ -576,5 +584,6 @@ public class TwilightMoonshine {
         CRITERION_TRIGGERS.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
         SOUNDS.register(modEventBus);
+        PARTICLE_TYPES.register(modEventBus);
     }
 }
