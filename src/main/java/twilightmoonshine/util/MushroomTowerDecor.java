@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -668,6 +669,12 @@ public final class MushroomTowerDecor {
 					? stair : STEM_FULL;
 				access.twilightmoonshine$placeBlock(world, deck, x, 0, z, sbb);
 				pillarToGround(access, world, sbb, box, x, -1, z, STEM);
+				if (z > z0 && z < z1) {
+					for (int cy = 1; cy <= 3; cy++) {
+						if (d == 1 && cy >= 2) continue;
+						access.twilightmoonshine$placeBlock(world, Blocks.AIR.defaultBlockState(), x, cy, z, sbb);
+					}
+				}
 			}
 			if (d < porchDepth) {
 				access.twilightmoonshine$placeBlock(world, porchRail, x, 1, z0, sbb);
@@ -691,15 +698,15 @@ public final class MushroomTowerDecor {
 		for (int i = 1; i <= steps; i++) {
 			int sx = -(porchDepth + i);
 			int sy = -i;
-			boolean buried = false;
-			for (int z = z0; z <= z1; z++) {
+			boolean allBuried = true;
+			for (int z = doorZ - 1; z <= doorZ + 1; z++) {
 				int gy = terrainUnder(world, worldPos(access, box, sx, sy, z));
-				if (gy != NO_GROUND && gy >= box.minY() + sy) {
-					buried = true;
+				if (gy == NO_GROUND || gy < box.minY() + sy) {
+					allBuried = false;
 					break;
 				}
 			}
-			if (buried) break;
+			if (allBuried) break;
 			placed = i;
 		}
 		for (int i = 1; i <= placed; i++) {
@@ -709,6 +716,9 @@ public final class MushroomTowerDecor {
 				BlockState stepBlock = (z == z0 || z == z1)
 					? STEM_FULL : stair;
 				access.twilightmoonshine$placeBlock(world, stepBlock, sx, sy, z, sbb);
+				for (int cy = sy + 1; cy <= sy + 3; cy++) {
+					access.twilightmoonshine$placeBlock(world, Blocks.AIR.defaultBlockState(), sx, cy, z, sbb);
+				}
 				pillarToGround(access, world, sbb, box, sx, sy - 1, z, STEM);
 			}
 		}
@@ -778,7 +788,9 @@ public final class MushroomTowerDecor {
 			BlockPos pos = new BlockPos(from.getX(), y, from.getZ());
 			BlockState state = world.getBlockState(pos);
 			if (state.isAir() || !state.getFluidState().isEmpty()) continue;
-			if (state.is(Blocks.SPRUCE_STAIRS)) continue;
+			if (state.canBeReplaced() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)) continue;
+			if (state.is(Blocks.SPRUCE_STAIRS) || state.is(Blocks.MUSHROOM_STEM)
+				|| state.is(Blocks.SPRUCE_FENCE) || state.is(Blocks.LANTERN)) continue;
 			return y;
 		}
 		return NO_GROUND;
