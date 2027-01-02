@@ -53,6 +53,7 @@ public class CreativeTabSetup {
         event.accept(TwilightMoonshine.MOON_BELL.get());
         event.accept(TwilightMoonshine.MOON_RABBIT_TROPHY.get());
         event.accept(TwilightMoonshine.MUSHROOM_KING_TROPHY.get());
+        event.accept(TwilightMoonshine.MUSHROOM_KING_BOSS_SPAWNER_ITEM.get());
         event.accept(TwilightMoonshine.MOON_RABBIT_SPAWN_EGG.get());
         event.accept(TwilightMoonshine.MUSHROOM_MONSTER_SPAWN_EGG.get());
         event.accept(TwilightMoonshine.MUSHROOM_KING_SPAWN_EGG.get());

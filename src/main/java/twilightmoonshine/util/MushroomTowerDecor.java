@@ -156,7 +156,7 @@ public final class MushroomTowerDecor {
 			}
 
 			if (isBossFloor) {
-				spawnMushroomKing(access, world, sbb, box, c, floor + 1, c);
+				access.twilightmoonshine$placeBlock(world, TwilightMoonshine.MUSHROOM_KING_BOSS_SPAWNER.get().defaultBlockState(), c, floor + 2, c, sbb);
 			} else if (isTopFloor || theme == THEME_SPORE_LAIR || rand.nextFloat() < 0.45F) {
 				int count = (size >= 11 && theme == THEME_SPORE_LAIR && !isSpawnerFloor) ? 2 : 1;
 				for (int m = 0; m < count; m++) {
