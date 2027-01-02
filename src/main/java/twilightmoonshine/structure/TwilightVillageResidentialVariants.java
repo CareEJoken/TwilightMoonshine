@@ -573,8 +573,7 @@ final class TwilightVillageResidentialVariants {
         }
         bp.set(5, 0, 8, Blocks.DIRT_PATH.defaultBlockState());
         bp.set(5, 0, 4, VoxelBlueprint.cobbleState(5, 0, 4));
-        bp.set(5, 1, 4, VoxelBlueprint.twilightOakSlab(SlabType.BOTTOM));
-        bp.set(1, 1, 4, Blocks.COMPOSTER.defaultBlockState());
+        bp.set(5, 1, 4, Blocks.COMPOSTER.defaultBlockState());
         bp.set(9, 1, 4, Blocks.HAY_BLOCK.defaultBlockState());
         bp.set(9, 2, 4, fireflyJar());
 
@@ -607,16 +606,10 @@ final class TwilightVillageResidentialVariants {
         for (int x = 0; x <= 10; x++) {
             bp.set(x, 0, 0, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
             bp.set(x, 0, 8, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
-            if (x != 5) {
-                bp.set(x, 1, 8, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-            }
-            bp.set(x, 1, 0, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         }
         for (int z = 0; z <= 8; z++) {
             bp.set(0, 0, z, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Z));
             bp.set(10, 0, z, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Z));
-            bp.set(0, 1, z, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-            bp.set(10, 1, z, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
         }
         bp.set(5, 0, 8, Blocks.DIRT_PATH.defaultBlockState());
 
@@ -629,6 +622,8 @@ final class TwilightVillageResidentialVariants {
         for (int x = 1; x <= 9; x++) {
             for (int z = 1; z <= 7; z++) {
                 if (x == 5 && z == 4) {
+                    bp.set(x, 0, z, VoxelBlueprint.cobbleState(x, 0, z));
+                } else if (x == 5 && (z == 2 || z == 6)) {
                     bp.set(x, 0, z, Blocks.WATER.defaultBlockState());
                 } else if (x == 5 || z == 4) {
                     bp.set(x, 0, z, Blocks.DIRT_PATH.defaultBlockState());
@@ -638,16 +633,12 @@ final class TwilightVillageResidentialVariants {
                 }
             }
         }
-        bp.set(5, 1, 1, Blocks.COMPOSTER.defaultBlockState());
-        bp.set(4, 1, 4, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
-        bp.set(4, 2, 4, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-        bp.set(4, 3, 4, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
-        bp.set(5, 3, 4, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
-        bp.set(6, 3, 4, VoxelBlueprint.strippedCanopyLog(Direction.Axis.X));
-        bp.set(6, 1, 4, VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
-        bp.set(6, 2, 4, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-        bp.set(5, 2, 4, hangingLantern());
-        bp.set(5, 4, 4, VoxelBlueprint.canopySlab(SlabType.BOTTOM));
+        bp.set(5, 1, 4, Blocks.COMPOSTER.defaultBlockState());
+        int[][] posts = {{0, 0}, {10, 0}, {0, 8}, {10, 8}};
+        for (int[] post : posts) {
+            bp.set(post[0], 1, post[1], VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
+            bp.set(post[0], 2, post[1], fireflyJar());
+        }
 
         bp.addVillager(5, 1, 6, VillagerProfession.FARMER);
         return bp;
