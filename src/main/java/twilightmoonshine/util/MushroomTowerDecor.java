@@ -495,7 +495,6 @@ public final class MushroomTowerDecor {
 		BlockState glassEW = TFBlocks.CANOPY_WINDOW_PANE.get().defaultBlockState()
 			.setValue(IronBarsBlock.EAST, true)
 			.setValue(IronBarsBlock.WEST, true);
-		BlockState sillSlab = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
 
 		for (int i = 0; i < floors; i++) {
 			int floor = i * FLOOR_HEIGHT;
@@ -517,8 +516,6 @@ public final class MushroomTowerDecor {
 					int bz = c + wall[1] * r;
 					if (bx < 0 || bx >= size || bz < 0 || bz >= size) continue;
 					if (r == diameter) {
-						access.twilightmoonshine$placeBlock(world, sillSlab, bx, floor, bz, sbb);
-						access.twilightmoonshine$placeBlock(world, pane, bx, floor + 1, bz, sbb);
 						access.twilightmoonshine$placeBlock(world, pane, bx, floor + 2, bz, sbb);
 						access.twilightmoonshine$placeBlock(world, lintelStair, bx, floor + 3, bz, sbb);
 						if (size >= 11) {
@@ -534,18 +531,15 @@ public final class MushroomTowerDecor {
 								if (nearAnyOpening(backX, floor + 1, backZ, openings, 1)) continue;
 								int sx = bx + wall[0] + perpX * side;
 								int sz = bz + wall[1] + perpZ * side;
-								for (int dy = 1; dy <= 2; dy++) {
-									BlockPos shutterPos = worldPos(access, box, sx, floor + dy, sz);
-									BlockPos backPos = worldPos(access, box, backX, floor + dy, backZ);
-									if (sbb.isInside(shutterPos) && world.getBlockState(shutterPos).isAir()
-										&& (!sbb.isInside(backPos) || !world.getBlockState(backPos).isAir())) {
-										access.twilightmoonshine$placeBlock(world, shutter, sx, floor + dy, sz, sbb);
-									}
+								BlockPos shutterPos = worldPos(access, box, sx, floor + 2, sz);
+								BlockPos backPos = worldPos(access, box, backX, floor + 2, backZ);
+								if (sbb.isInside(shutterPos) && world.getBlockState(shutterPos).isAir()
+									&& (!sbb.isInside(backPos) || !world.getBlockState(backPos).isAir())) {
+									access.twilightmoonshine$placeBlock(world, shutter, sx, floor + 2, sz, sbb);
 								}
 							}
 						}
 					} else {
-						access.twilightmoonshine$placeBlock(world, Blocks.AIR.defaultBlockState(), bx, floor + 1, bz, sbb);
 						access.twilightmoonshine$placeBlock(world, Blocks.AIR.defaultBlockState(), bx, floor + 2, bz, sbb);
 					}
 				}
@@ -575,14 +569,14 @@ public final class MushroomTowerDecor {
 		BlockState spruceSlabBot = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
 		BlockState spruceSlabTop = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
 		BlockState darkOakSlabTop = Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
-		BlockState windowPane = TFBlocks.CANOPY_WINDOW_PANE.get().defaultBlockState()
-			.setValue(IronBarsBlock.EAST, true)
-			.setValue(IronBarsBlock.WEST, true);
+		BlockState connectedRail = Blocks.SPRUCE_FENCE.defaultBlockState()
+			.setValue(FenceBlock.EAST, true)
+			.setValue(FenceBlock.WEST, true);
+		BlockState postFence = Blocks.DARK_OAK_FENCE.defaultBlockState();
 		BlockState bracketNear = Blocks.DARK_OAK_STAIRS.defaultBlockState()
 			.setValue(StairBlock.FACING, localDir(-1, 0)).setValue(StairBlock.HALF, Half.TOP);
 		BlockState bracketFar = Blocks.DARK_OAK_STAIRS.defaultBlockState()
 			.setValue(StairBlock.FACING, localDir(1, 0)).setValue(StairBlock.HALF, Half.TOP);
-		int midX = size / 2;
 
 		for (int x = 0; x < size; x++) {
 			access.twilightmoonshine$placeBlock(world, darkOakPlanks, x, 0, 0, sbb);
@@ -598,39 +592,23 @@ public final class MushroomTowerDecor {
 				access.twilightmoonshine$placeBlock(world, bracketFar, x, -1, 2, sbb);
 			}
 
-			access.twilightmoonshine$placeBlock(world, Blocks.AIR.defaultBlockState(), x, 1, 1, sbb);
-			access.twilightmoonshine$placeBlock(world, Blocks.AIR.defaultBlockState(), x, 2, 1, sbb);
+			access.twilightmoonshine$placeBlock(world, connectedRail, x, 1, 0, sbb);
+			access.twilightmoonshine$placeBlock(world, connectedRail, x, 1, 2, sbb);
 
-			boolean isEndPost = (x == 0 || x == size - 1);
-			boolean isWindow = (!isEndPost && x == midX);
-			if (isEndPost) {
+			boolean isPost = (x == 0 || x == size - 1 || (size >= 7 && x == size / 2));
+			if (isPost) {
 				access.twilightmoonshine$placeBlock(world, darkOakLog, x, 1, 0, sbb);
 				access.twilightmoonshine$placeBlock(world, darkOakLog, x, 1, 2, sbb);
-				access.twilightmoonshine$placeBlock(world, darkOakLog, x, 2, 0, sbb);
-				access.twilightmoonshine$placeBlock(world, darkOakLog, x, 2, 2, sbb);
+				access.twilightmoonshine$placeBlock(world, postFence, x, 2, 0, sbb);
+				access.twilightmoonshine$placeBlock(world, postFence, x, 2, 2, sbb);
 				access.twilightmoonshine$placeBlock(world, darkOakLog, x, 3, 0, sbb);
 				access.twilightmoonshine$placeBlock(world, darkOakLog, x, 3, 2, sbb);
-			} else if (isWindow) {
-				access.twilightmoonshine$placeBlock(world, sprucePlanks, x, 1, 0, sbb);
-				access.twilightmoonshine$placeBlock(world, sprucePlanks, x, 1, 2, sbb);
-				access.twilightmoonshine$placeBlock(world, windowPane, x, 2, 0, sbb);
-				access.twilightmoonshine$placeBlock(world, windowPane, x, 2, 2, sbb);
-				access.twilightmoonshine$placeBlock(world, darkOakSlabTop, x, 3, 0, sbb);
-				access.twilightmoonshine$placeBlock(world, darkOakSlabTop, x, 3, 2, sbb);
-			} else {
-				access.twilightmoonshine$placeBlock(world, sprucePlanks, x, 1, 0, sbb);
-				access.twilightmoonshine$placeBlock(world, sprucePlanks, x, 1, 2, sbb);
-				access.twilightmoonshine$placeBlock(world, sprucePlanks, x, 2, 0, sbb);
-				access.twilightmoonshine$placeBlock(world, sprucePlanks, x, 2, 2, sbb);
-				access.twilightmoonshine$placeBlock(world, darkOakSlabTop, x, 3, 0, sbb);
-				access.twilightmoonshine$placeBlock(world, darkOakSlabTop, x, 3, 2, sbb);
-			}
-
-			access.twilightmoonshine$placeBlock(world, spruceSlabBot, x, 4, 1, sbb);
-			if (isWindow || (size >= 7 && (x == 1 || x == size - 2))) {
+				access.twilightmoonshine$placeBlock(world, spruceSlabBot, x, 4, 1, sbb);
 				access.twilightmoonshine$placeBlock(world, HANGING_LANTERN, x, 3, 1, sbb);
 			} else {
-				access.twilightmoonshine$placeBlock(world, Blocks.AIR.defaultBlockState(), x, 3, 1, sbb);
+				access.twilightmoonshine$placeBlock(world, darkOakSlabTop, x, 3, 0, sbb);
+				access.twilightmoonshine$placeBlock(world, darkOakSlabTop, x, 3, 2, sbb);
+				access.twilightmoonshine$placeBlock(world, spruceSlabBot, x, 4, 1, sbb);
 			}
 		}
 	}
