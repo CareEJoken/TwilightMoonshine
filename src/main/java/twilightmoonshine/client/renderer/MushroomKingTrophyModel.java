@@ -64,7 +64,7 @@ public class MushroomKingTrophyModel extends Model {
             CubeListBuilder.create()
                 .texOffs(80, 0)
                 .addBox(-3.0F, -7.0F, -3.0F, 6.0F, 7.0F, 6.0F, CubeDeformation.NONE),
-            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.42F, 0.0F));
+            PartPose.offset(0.0F, 0.0F, 0.0F));
 
         PartDefinition cap = trophy.addOrReplaceChild("cap",
             CubeListBuilder.create()
