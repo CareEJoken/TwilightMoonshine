@@ -19,7 +19,8 @@
   ],
   "client": [
     "MixinClientLevelData",
-    "MixinLightTexture"
+    "MixinLightTexture",
+    "MixinTFPortalBlock"
   ],
   "injectors": {
     "defaultRequire": 1

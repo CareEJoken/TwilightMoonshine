@@ -12,9 +12,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import twilightforest.client.model.entity.FireBeetleModel;
 import twilightmoonshine.TwilightMoonshine;
+import twilightmoonshine.client.particle.BluePortalParticle;
 import twilightmoonshine.client.renderer.MoonRabbitModel;
 import twilightmoonshine.client.renderer.MoonRabbitRenderer;
 import twilightmoonshine.client.renderer.MoonRabbitTrophyModel;
@@ -80,5 +82,10 @@ public class EntityClientSetup {
             }
             return -1;
         }, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW);
+    }
+
+    @SubscribeEvent
+    public static void registerParticles(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(TwilightMoonshine.BLUE_PORTAL.get(), BluePortalParticle.Provider::new);
     }
 }
