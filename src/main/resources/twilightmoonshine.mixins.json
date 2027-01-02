@@ -19,7 +19,8 @@
     "VillagerTradesMixin"
   ],
   "client": [
-    "MixinClientLevel"
+    "MixinClientLevel",
+    "MixinClientLevelData"
   ],
   "injectors": {
     "defaultRequire": 1

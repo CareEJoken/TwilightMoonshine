@@ -292,6 +292,12 @@ public class TwilightVillagePiece extends StructurePiece {
     private static void spawnEntity(WorldGenLevel level, RandomSource random, BlockPos wp, VoxelBlueprint.EntityMarker marker) {
         switch (marker.kind()) {
             case VILLAGER -> {
+                var prof = marker.profession() != null ? marker.profession() : VillagerProfession.NONE;
+                if (marker.baby() || prof.equals(VillagerProfession.NONE)) {
+                    if (random.nextFloat() >= 0.25F) return;
+                } else if (!prof.equals(VillagerProfession.CARTOGRAPHER)) {
+                    if (random.nextFloat() >= 0.65F) return;
+                }
                 Villager villager = new Villager(EntityTypes.VILLAGER, level.getLevel());
                 villager.setPos(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5);
                 villager.setYRot(random.nextFloat() * 360.0F);
@@ -303,7 +309,6 @@ public class TwilightVillagePiece extends StructurePiece {
                         .withType(level.registryAccess(), TwilightMoonshine.TWILIGHT_VILLAGER_TYPE_KEY)
                         .withProfession(level.registryAccess(), VillagerProfession.NONE));
                 } else {
-                    var prof = marker.profession() != null ? marker.profession() : VillagerProfession.NONE;
                     villager.setVillagerData(villager.getVillagerData()
                         .withType(level.registryAccess(), TwilightMoonshine.TWILIGHT_VILLAGER_TYPE_KEY)
                         .withProfession(level.registryAccess(), prof));

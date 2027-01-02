@@ -1,6 +1,8 @@
 package twilightmoonshine.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -11,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -29,13 +32,24 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
+import twilightforest.entity.EnforcedHomePoint;
+import twilightforest.entity.boss.IBossLootBuffer;
+import twilightforest.init.TFBlocks;
+import twilightforest.loot.TFLootTables;
+import twilightforest.util.entities.EntityUtil;
 import twilightmoonshine.TwilightMoonshine;
 
-public class MushroomKing extends Monster {
+public class MushroomKing extends Monster implements IBossLootBuffer, EnforcedHomePoint {
     private static final EntityDataAccessor<Integer> DATA_SPORE_TICKS =
         SynchedEntityData.defineId(MushroomKing.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICKS =
@@ -46,6 +60,10 @@ public class MushroomKing extends Monster {
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
         this.getUUID(), this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
+
+    private final NonNullList<ItemStack> dyingInventory = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
+    @Nullable
+    private GlobalPos restrictionPoint;
 
     private int sporeCooldown = 80;
     private int summonCooldown = 140;
@@ -79,6 +97,7 @@ public class MushroomKing extends Monster {
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1D, false));
+        this.addRestrictionGoals(this, this.goalSelector);
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 16.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -108,6 +127,78 @@ public class MushroomKing extends Monster {
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
+    }
+
+    @Override
+    public @Nullable GlobalPos getRestrictionPoint() {
+        return this.restrictionPoint;
+    }
+
+    @Override
+    public void setRestrictionPoint(@Nullable GlobalPos pos) {
+        this.restrictionPoint = pos;
+    }
+
+    @Override
+    public int getHomeRadius() {
+        return 16;
+    }
+
+    @Override
+    public NonNullList<ItemStack> getItemStacks() {
+        return this.dyingInventory;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.saveHomePointToNbt(output);
+        this.addDeathItemsSaveData(output, this.registryAccess());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.loadHomePointFromNbt(input);
+        this.readDeathItemsSaveData(input, this.registryAccess());
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return false;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.MOB_DROPS)) {
+            LootParams lootParams = TFLootTables.createLootParams(this, true, source).create(LootContextParamSets.ENTITY);
+            IBossLootBuffer.saveDropsIntoBoss(this, lootParams, serverLevel);
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        if (reason == RemovalReason.KILLED && this.level() instanceof ServerLevel serverLevel) {
+            BlockPos chestPos = EntityUtil.bossChestLocation(this);
+            IBossLootBuffer.depositDropsIntoChest(this, TFBlocks.CANOPY_CHEST.get().defaultBlockState(), chestPos, serverLevel);
+        }
+    }
+
+    @Override
+    public void checkDespawn() {
+        if (this.level().getDifficulty() == Difficulty.PEACEFUL && !this.isRemoved()) {
+            if (this.isRestrictionPointValid(this.level().dimension()) && this.getRestrictionPoint() != null) {
+                this.level().setBlockAndUpdate(
+                    this.getRestrictionPoint().pos(),
+                    TwilightMoonshine.MUSHROOM_KING_BOSS_SPAWNER.get().defaultBlockState()
+                );
+            }
+            this.discard();
+            return;
+        }
+        super.checkDespawn();
     }
 
     @Override

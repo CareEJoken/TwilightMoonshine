@@ -48,8 +48,10 @@ import twilightmoonshine.advancement.RecipeLearnedTrigger;
 import twilightmoonshine.block.MoonRabbitTrophyBlock;
 import twilightmoonshine.block.MoonRabbitTrophyWallBlock;
 import twilightmoonshine.block.entity.MoonRabbitTrophyBlockEntity;
+import twilightmoonshine.block.MushroomKingBossSpawnerBlock;
 import twilightmoonshine.block.MushroomKingTrophyBlock;
 import twilightmoonshine.block.MushroomKingTrophyWallBlock;
+import twilightmoonshine.block.entity.MushroomKingBossSpawnerBlockEntity;
 import twilightmoonshine.block.entity.MushroomKingTrophyBlockEntity;
 import twilightmoonshine.config.Config;
 import twilightmoonshine.effect.TwilightEmbraceEffect;
@@ -177,6 +179,12 @@ public class TwilightMoonshine {
     public static final DeferredHolder<Block, MushroomKingTrophyWallBlock> MUSHROOM_KING_WALL_TROPHY_BLOCK =
         BLOCKS.register("mushroom_king_wall_trophy", () -> new MushroomKingTrophyWallBlock(blockProperties("mushroom_king_wall_trophy").instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
 
+    public static final DeferredHolder<Block, MushroomKingBossSpawnerBlock> MUSHROOM_KING_BOSS_SPAWNER =
+        BLOCKS.register("mushroom_king_boss_spawner", () -> new MushroomKingBossSpawnerBlock(blockProperties("mushroom_king_boss_spawner")
+            .strength(-1.0F, 3600000.0F)
+            .noOcclusion()
+            .noLootTable()));
+
     // --- Moon stone brick family（4 个月石砖合成一格的建筑方块，材质为暖白色版本）---
     public static final DeferredHolder<Block, Block> MOON_STONE =
         BLOCKS.register("moon_stone", () -> new Block(blockProperties("moon_stone")
@@ -225,6 +233,9 @@ public class TwilightMoonshine {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MushroomKingTrophyBlockEntity>> MUSHROOM_KING_TROPHY_BLOCK_ENTITY =
         BLOCK_ENTITIES.register("mushroom_king_trophy", () -> new BlockEntityType<>(MushroomKingTrophyBlockEntity::new, java.util.Set.of(MUSHROOM_KING_TROPHY_BLOCK.get(), MUSHROOM_KING_WALL_TROPHY_BLOCK.get())));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MushroomKingBossSpawnerBlockEntity>> MUSHROOM_KING_BOSS_SPAWNER_BLOCK_ENTITY =
+        BLOCK_ENTITIES.register("mushroom_king_boss_spawner", () -> new BlockEntityType<>(MushroomKingBossSpawnerBlockEntity::new, java.util.Set.of(MUSHROOM_KING_BOSS_SPAWNER.get())));
+
     // --- Items ---
     public static final DeferredRegister<Item> ITEMS =
         DeferredRegister.create(Registries.ITEM, MODID);
@@ -267,6 +278,10 @@ public class TwilightMoonshine {
         ITEMS.register("mushroom_king_trophy", () -> new StandingAndWallBlockItem(
             MUSHROOM_KING_TROPHY_BLOCK.get(), MUSHROOM_KING_WALL_TROPHY_BLOCK.get(),
             Direction.DOWN, blockItemProperties("mushroom_king_trophy").rarity(Rarity.RARE).component(net.minecraft.core.component.DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).build())));
+
+    public static final DeferredHolder<Item, BlockItem> MUSHROOM_KING_BOSS_SPAWNER_ITEM =
+        ITEMS.register("mushroom_king_boss_spawner", () -> new BlockItem(
+            MUSHROOM_KING_BOSS_SPAWNER.get(), blockItemProperties("mushroom_king_boss_spawner").rarity(Rarity.EPIC)));
 
     // --- Moon stone family items ---
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_ITEM =
