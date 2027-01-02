@@ -20,7 +20,8 @@
   ],
   "client": [
     "MixinClientLevel",
-    "MixinClientLevelData"
+    "MixinClientLevelData",
+    "MixinTFPortalBlock"
   ],
   "injectors": {
     "defaultRequire": 1
