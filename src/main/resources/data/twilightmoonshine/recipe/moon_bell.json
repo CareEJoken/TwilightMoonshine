@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "M": {
+      "item": "twilightmoonshine:moon_stone_brick"
+    },
+    "E": {
+      "item": "twilightmoonshine:twilight_glow_essence"
+    }
+  },
+  "pattern": [
+    " G ",
+    "MEM",
+    "M M"
+  ],
+  "result": {
+    "id": "twilightmoonshine:moon_bell",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "placement": {
+    "type": "twilightforest:landmark_grid"
+  },
+  "structures": [
+    {
+      "structure": "twilightmoonshine:twilight_village",
+      "weight": 1
+    }
+  ]
+}

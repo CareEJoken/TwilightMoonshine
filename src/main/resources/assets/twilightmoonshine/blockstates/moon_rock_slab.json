@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "twilightmoonshine:block/moon_rock_slab"
+    },
+    "type=double": {
+      "model": "twilightmoonshine:block/moon_rock_slab_double"
+    },
+    "type=top": {
+      "model": "twilightmoonshine:block/moon_rock_slab",
+      "uvlock": true,
+      "x": 180
+    }
+  }
+}

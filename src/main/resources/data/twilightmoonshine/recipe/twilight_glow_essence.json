@@ -4,8 +4,8 @@
   "candidates": [
     "twilightforest:mushgloom",
     "twilightforest:torchberries",
-    "twilightforest:torchberry_plant",
-    "twilightforest:firefly",
-    "twilightforest:trollber"
+    "minecraft:magma_cream",
+    "minecraft:blaze_powder",
+    "minecraft:glowstone_dust"
   ]
 }

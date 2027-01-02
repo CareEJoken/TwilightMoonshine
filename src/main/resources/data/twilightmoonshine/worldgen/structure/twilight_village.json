@@ -1,0 +1,17 @@
+{
+  "type": "twilightmoonshine:twilight_village",
+  "biomes": [
+    "twilightforest:clearing"
+  ],
+  "decoration_clearance": {
+    "adjust_structure_elevation": false,
+    "allow_biome_surface_decorations": false,
+    "allow_biome_underground_decorations": true,
+    "allow_biome_vegetation": true,
+    "chunk_clearance_radius": 5.0
+  },
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "structure_icon": "twilightmoonshine:twilight_village",
+  "terrain_adaptation": "none"
+}

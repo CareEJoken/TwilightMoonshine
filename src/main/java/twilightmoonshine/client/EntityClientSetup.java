@@ -19,6 +19,12 @@ import twilightmoonshine.client.renderer.MoonRabbitModel;
 import twilightmoonshine.client.renderer.MoonRabbitRenderer;
 import twilightmoonshine.client.renderer.MoonRabbitTrophyModel;
 import twilightmoonshine.client.renderer.MoonRabbitTrophyRenderer;
+import twilightmoonshine.client.renderer.MushroomKingModel;
+import twilightmoonshine.client.renderer.MushroomKingRenderer;
+import twilightmoonshine.client.renderer.MushroomKingTrophyModel;
+import twilightmoonshine.client.renderer.MushroomKingTrophyRenderer;
+import twilightmoonshine.client.renderer.MushroomMonsterModel;
+import twilightmoonshine.client.renderer.MushroomMonsterRenderer;
 
 @EventBusSubscriber(modid = TwilightMoonshine.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class EntityClientSetup {
@@ -26,13 +32,19 @@ public class EntityClientSetup {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TwilightMoonshine.MOON_RABBIT.value(), MoonRabbitRenderer::new);
+        event.registerEntityRenderer(TwilightMoonshine.MUSHROOM_MONSTER.value(), MushroomMonsterRenderer::new);
+        event.registerEntityRenderer(TwilightMoonshine.MUSHROOM_KING.value(), MushroomKingRenderer::new);
         event.registerBlockEntityRenderer(TwilightMoonshine.MOON_RABBIT_TROPHY_BLOCK_ENTITY.get(), MoonRabbitTrophyRenderer::new);
+        event.registerBlockEntityRenderer(TwilightMoonshine.MUSHROOM_KING_TROPHY_BLOCK_ENTITY.get(), MushroomKingTrophyRenderer::new);
     }
 
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(MoonRabbitModel.LAYER_LOCATION, MoonRabbitModel::createBodyLayer);
         event.registerLayerDefinition(MoonRabbitTrophyModel.LAYER_LOCATION, MoonRabbitTrophyModel::createBodyLayer);
+        event.registerLayerDefinition(MushroomMonsterModel.LAYER_LOCATION, MushroomMonsterModel::createBodyLayer);
+        event.registerLayerDefinition(MushroomKingModel.LAYER_LOCATION, MushroomKingModel::createBodyLayer);
+        event.registerLayerDefinition(MushroomKingTrophyModel.LAYER_LOCATION, MushroomKingTrophyModel::createBodyLayer);
         // 喷火甲虫图标：复用 TF 模型定义（含 Jappa 资源包切换）
         event.registerLayerDefinition(FireBeetleIconISTER.LAYER_LOCATION, FireBeetleModel::checkForPack);
     }
@@ -40,6 +52,7 @@ public class EntityClientSetup {
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
         event.registerItem(MoonRabbitISTER.CLIENT_ITEM_EXTENSION, TwilightMoonshine.MOON_RABBIT_TROPHY.get());
+        event.registerItem(MushroomKingTrophyISTER.CLIENT_ITEM_EXTENSION, TwilightMoonshine.MUSHROOM_KING_TROPHY.get());
         event.registerItem(FireBeetleIconISTER.CLIENT_ITEM_EXTENSION, TwilightMoonshine.FIRE_BEETLE_ICON.get());
     }
 

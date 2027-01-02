@@ -158,7 +158,7 @@ public abstract class MushroomTowerWingComponentMixin implements MushroomTowerDo
 	private void twilightmoonshine$decorateTower(WorldGenLevel world, StructureManager manager, ChunkGenerator generator,
 												 RandomSource rand, BoundingBox sbb, ChunkPos chunkPosIn, BlockPos blockPos,
 												 CallbackInfo ci) {
-		MushroomTowerDecor.decorateTower((StructurePiece) (Object) this, world, sbb);
+		MushroomTowerDecor.decorateTower((StructurePiece) (Object) this, world, manager, chunkPosIn, sbb);
 	}
 
 	/**

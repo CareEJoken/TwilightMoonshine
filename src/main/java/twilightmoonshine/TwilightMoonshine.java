@@ -5,23 +5,35 @@ import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.Util;
+import java.util.EnumMap;
+import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.npc.VillagerType;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
@@ -44,18 +56,33 @@ import twilightmoonshine.advancement.EmbraceProximityTrigger;
 import twilightmoonshine.advancement.RecipeLearnedTrigger;
 import twilightmoonshine.block.MoonRabbitTrophyBlock;
 import twilightmoonshine.block.MoonRabbitTrophyWallBlock;
+import twilightmoonshine.block.MushroomKingBossSpawnerBlock;
+import twilightmoonshine.block.MushroomKingTrophyBlock;
+import twilightmoonshine.block.MushroomKingTrophyWallBlock;
 import twilightmoonshine.block.entity.MoonRabbitTrophyBlockEntity;
+import twilightmoonshine.block.entity.MushroomKingBossSpawnerBlockEntity;
+import twilightmoonshine.block.entity.MushroomKingTrophyBlockEntity;
 import twilightmoonshine.config.Config;
 import twilightmoonshine.effect.TwilightEmbraceEffect;
 import twilightmoonshine.entity.MoonRabbit;
+import twilightmoonshine.entity.MushroomKing;
+import twilightmoonshine.entity.MushroomMonster;
+import twilightmoonshine.item.MoonBellItem;
+import twilightmoonshine.item.MoonStoneArmorItem;
+import twilightmoonshine.item.MoonStoneAxeItem;
+import twilightmoonshine.item.MoonStoneSwordItem;
+import twilightmoonshine.item.MoonStoneTools;
 import twilightmoonshine.item.MoonshineItem;
-// TODO 月之铃（未完成）：import twilightmoonshine.item.MoonBellItem;
 import twilightmoonshine.item.SecretPageItem;
 import twilightmoonshine.item.recipe.PotionArrowRecipe;
 import twilightmoonshine.item.recipe.SecretRecipe;
 import twilightmoonshine.structure.ProceduralQuestIslandPiece;
 import twilightmoonshine.structure.QuestIslandPiece;
 import twilightmoonshine.structure.QuestIslandStructure;
+import twilightmoonshine.structure.TwilightVillageDecorPiece;
+import twilightmoonshine.structure.TwilightVillagePiece;
+import twilightmoonshine.structure.TwilightVillageRoadPiece;
+import twilightmoonshine.structure.TwilightVillageStructure;
 
 @Mod(TwilightMoonshine.MODID)
 public class TwilightMoonshine {
@@ -73,6 +100,46 @@ public class TwilightMoonshine {
             true, -1, false, true
         ));
 
+    public static final DeferredHolder<MapDecorationType, MapDecorationType> QUEST_ISLAND =
+        MAP_DECORATIONS.register("quest_island", () -> new MapDecorationType(
+            ResourceLocation.fromNamespaceAndPath(MODID, "quest_island"),
+            true, -1, false, true));
+
+    public static final DeferredHolder<MapDecorationType, MapDecorationType> TWILIGHT_VILLAGE =
+        MAP_DECORATIONS.register("twilight_village", () -> new MapDecorationType(
+            ResourceLocation.fromNamespaceAndPath(MODID, "twilight_village"),
+            true, -1, false, true));
+
+    public static final ResourceKey<VillagerType> TWILIGHT_VILLAGER_TYPE_KEY = ResourceKey.create(
+        Registries.VILLAGER_TYPE,
+        ResourceLocation.fromNamespaceAndPath(MODID, "twilight"));
+
+    public static final DeferredRegister<VillagerType> VILLAGER_TYPES =
+        DeferredRegister.create(BuiltInRegistries.VILLAGER_TYPE, MODID);
+
+    public static final DeferredHolder<VillagerType, VillagerType> TWILIGHT_VILLAGER_TYPE =
+        VILLAGER_TYPES.register("twilight", () -> new VillagerType("twilight"));
+
+    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
+        DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
+
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> MOON_STONE_ARMOR_MATERIAL =
+        ARMOR_MATERIALS.register("moon_stone", () -> new ArmorMaterial(
+            Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+                map.put(ArmorItem.Type.BOOTS, 3);
+                map.put(ArmorItem.Type.LEGGINGS, 6);
+                map.put(ArmorItem.Type.CHESTPLATE, 7);
+                map.put(ArmorItem.Type.HELMET, 3);
+                map.put(ArmorItem.Type.BODY, 9);
+            }),
+            18,
+            SoundEvents.ARMOR_EQUIP_DIAMOND,
+            () -> Ingredient.of(MoonStoneTools.REPAIRS_MOON_STONE_TOOLS),
+            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MODID, "moon_stone"))),
+            1.5F,
+            0.0F
+        ));
+
     // --- Structure types ---
     public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES =
         DeferredRegister.create(Registries.STRUCTURE_TYPE, MODID);
@@ -80,11 +147,23 @@ public class TwilightMoonshine {
     public static final DeferredHolder<StructureType<?>, StructureType<QuestIslandStructure>> QUEST_ISLAND_TYPE =
         STRUCTURE_TYPES.register("quest_island", () -> () -> QuestIslandStructure.CODEC);
 
+    public static final DeferredHolder<StructureType<?>, StructureType<TwilightVillageStructure>> TWILIGHT_VILLAGE_TYPE =
+        STRUCTURE_TYPES.register("twilight_village", () -> () -> TwilightVillageStructure.CODEC);
+
     public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECE_TYPES =
         DeferredRegister.create(Registries.STRUCTURE_PIECE, MODID);
 
     public static final DeferredHolder<StructurePieceType, StructurePieceType> QUEST_ISLAND_PIECE =
         STRUCTURE_PIECE_TYPES.register("quest_island_piece", () -> ProceduralQuestIslandPiece::new);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TWILIGHT_VILLAGE_PIECE =
+        STRUCTURE_PIECE_TYPES.register("twilight_village_piece", () -> TwilightVillagePiece::new);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TWILIGHT_VILLAGE_ROAD_PIECE =
+        STRUCTURE_PIECE_TYPES.register("twilight_village_road_piece", () -> TwilightVillageRoadPiece::new);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TWILIGHT_VILLAGE_DECOR_PIECE =
+        STRUCTURE_PIECE_TYPES.register("twilight_village_decor_piece", () -> TwilightVillageDecorPiece::new);
 
     // --- Entity types ---
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
@@ -97,6 +176,20 @@ public class TwilightMoonshine {
             .clientTrackingRange(8)
             .build("moon_rabbit"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<MushroomMonster>> MUSHROOM_MONSTER =
+        ENTITY_TYPES.register("mushroom_monster", () -> EntityType.Builder
+            .of(MushroomMonster::new, MobCategory.MONSTER)
+            .sized(0.85F, 1.45F)
+            .clientTrackingRange(8)
+            .build("mushroom_monster"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MushroomKing>> MUSHROOM_KING =
+        ENTITY_TYPES.register("mushroom_king", () -> EntityType.Builder
+            .of(MushroomKing::new, MobCategory.MONSTER)
+            .sized(1.6F, 2.5F)
+            .clientTrackingRange(10)
+            .build("mushroom_king"));
+
     // --- Blocks ---
     public static final DeferredRegister<Block> BLOCKS =
         DeferredRegister.create(Registries.BLOCK, MODID);
@@ -106,6 +199,18 @@ public class TwilightMoonshine {
 
     public static final DeferredHolder<Block, MoonRabbitTrophyWallBlock> MOON_RABBIT_WALL_TROPHY_BLOCK =
         BLOCKS.register("moon_rabbit_wall_trophy", () -> new MoonRabbitTrophyWallBlock(BlockBehaviour.Properties.of().instabreak()));
+
+    public static final DeferredHolder<Block, MushroomKingTrophyBlock> MUSHROOM_KING_TROPHY_BLOCK =
+        BLOCKS.register("mushroom_king_trophy", () -> new MushroomKingTrophyBlock(BlockBehaviour.Properties.of().instabreak()));
+
+    public static final DeferredHolder<Block, MushroomKingTrophyWallBlock> MUSHROOM_KING_WALL_TROPHY_BLOCK =
+        BLOCKS.register("mushroom_king_wall_trophy", () -> new MushroomKingTrophyWallBlock(BlockBehaviour.Properties.of().instabreak()));
+
+    public static final DeferredHolder<Block, MushroomKingBossSpawnerBlock> MUSHROOM_KING_BOSS_SPAWNER =
+        BLOCKS.register("mushroom_king_boss_spawner", () -> new MushroomKingBossSpawnerBlock(BlockBehaviour.Properties.of()
+            .strength(-1.0F, 3600000.0F)
+            .noOcclusion()
+            .noLootTable()));
 
     // --- Moon stone brick family（4 个月石砖合成一格的建筑方块，材质为暖白色版本）---
     public static final DeferredHolder<Block, Block> MOON_STONE =
@@ -126,6 +231,23 @@ public class TwilightMoonshine {
         BLOCKS.register("moon_stone_wall", () -> new WallBlock(BlockBehaviour.Properties.of()
             .strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
 
+    public static final DeferredHolder<Block, Block> MOON_ROCK =
+        BLOCKS.register("moon_rock", () -> new Block(BlockBehaviour.Properties.of()
+            .strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
+
+    public static final DeferredHolder<Block, StairBlock> MOON_ROCK_STAIRS =
+        BLOCKS.register("moon_rock_stairs", () -> new StairBlock(MOON_ROCK.get().defaultBlockState(),
+            BlockBehaviour.Properties.of()
+                .strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
+
+    public static final DeferredHolder<Block, SlabBlock> MOON_ROCK_SLAB =
+        BLOCKS.register("moon_rock_slab", () -> new SlabBlock(BlockBehaviour.Properties.of()
+            .strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
+
+    public static final DeferredHolder<Block, WallBlock> MOON_ROCK_WALL =
+        BLOCKS.register("moon_rock_wall", () -> new WallBlock(BlockBehaviour.Properties.of()
+            .strength(1.5F, 6.0F).requiresCorrectToolForDrops()));
+
     // --- Block entities ---
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
@@ -133,6 +255,16 @@ public class TwilightMoonshine {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MoonRabbitTrophyBlockEntity>> MOON_RABBIT_TROPHY_BLOCK_ENTITY =
         BLOCK_ENTITIES.register("moon_rabbit_trophy", () -> BlockEntityType.Builder
             .of(MoonRabbitTrophyBlockEntity::new, MOON_RABBIT_TROPHY_BLOCK.get(), MOON_RABBIT_WALL_TROPHY_BLOCK.get())
+            .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MushroomKingTrophyBlockEntity>> MUSHROOM_KING_TROPHY_BLOCK_ENTITY =
+        BLOCK_ENTITIES.register("mushroom_king_trophy", () -> BlockEntityType.Builder
+            .of(MushroomKingTrophyBlockEntity::new, MUSHROOM_KING_TROPHY_BLOCK.get(), MUSHROOM_KING_WALL_TROPHY_BLOCK.get())
+            .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MushroomKingBossSpawnerBlockEntity>> MUSHROOM_KING_BOSS_SPAWNER_BLOCK_ENTITY =
+        BLOCK_ENTITIES.register("mushroom_king_boss_spawner", () -> BlockEntityType.Builder
+            .of(MushroomKingBossSpawnerBlockEntity::new, MUSHROOM_KING_BOSS_SPAWNER.get())
             .build(null));
 
     // --- Items ---
@@ -148,10 +280,8 @@ public class TwilightMoonshine {
     public static final DeferredHolder<Item, Item> TWILIGHT_PLANT_EXTRACT =
         ITEMS.register("twilight_plant_extract", () -> new Item(new Item.Properties()));
 
-    // TODO 月之铃（未完成，临时禁用）：
-    // 月之铃：右键切换暮色森林"月光"（月亮出现 + 天光提升）
-    // public static final DeferredHolder<Item, Item> MOON_BELL =
-    //     ITEMS.register("moon_bell", () -> new MoonBellItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, Item> MOON_BELL =
+        ITEMS.register("moon_bell", () -> new MoonBellItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
     // 月光私酿：饮后 8 分钟抗火+水肺+夜视；由月兔用三种药水交换获得
     public static final DeferredHolder<Item, MoonshineItem> MOONSHINE =
@@ -175,6 +305,15 @@ public class TwilightMoonshine {
             MOON_RABBIT_TROPHY_BLOCK.get(), MOON_RABBIT_WALL_TROPHY_BLOCK.get(),
             new Item.Properties().rarity(Rarity.UNCOMMON), Direction.DOWN));
 
+    public static final DeferredHolder<Item, StandingAndWallBlockItem> MUSHROOM_KING_TROPHY =
+        ITEMS.register("mushroom_king_trophy", () -> new StandingAndWallBlockItem(
+            MUSHROOM_KING_TROPHY_BLOCK.get(), MUSHROOM_KING_WALL_TROPHY_BLOCK.get(),
+            new Item.Properties().rarity(Rarity.RARE), Direction.DOWN));
+
+    public static final DeferredHolder<Item, BlockItem> MUSHROOM_KING_BOSS_SPAWNER_ITEM =
+        ITEMS.register("mushroom_king_boss_spawner", () -> new BlockItem(
+            MUSHROOM_KING_BOSS_SPAWNER.get(), new Item.Properties().rarity(Rarity.EPIC)));
+
     // --- Moon stone family items ---
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_ITEM =
         ITEMS.register("moon_stone", () -> new BlockItem(MOON_STONE.get(), new Item.Properties()));
@@ -187,6 +326,53 @@ public class TwilightMoonshine {
 
     public static final DeferredHolder<Item, BlockItem> MOON_STONE_WALL_ITEM =
         ITEMS.register("moon_stone_wall", () -> new BlockItem(MOON_STONE_WALL.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, BlockItem> MOON_ROCK_ITEM =
+        ITEMS.register("moon_rock", () -> new BlockItem(MOON_ROCK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, BlockItem> MOON_ROCK_STAIRS_ITEM =
+        ITEMS.register("moon_rock_stairs", () -> new BlockItem(MOON_ROCK_STAIRS.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, BlockItem> MOON_ROCK_SLAB_ITEM =
+        ITEMS.register("moon_rock_slab", () -> new BlockItem(MOON_ROCK_SLAB.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, BlockItem> MOON_ROCK_WALL_ITEM =
+        ITEMS.register("moon_rock_wall", () -> new BlockItem(MOON_ROCK_WALL.get(), new Item.Properties()));
+
+    // --- Moon stone weapons, tools & armor ---
+    public static final DeferredHolder<Item, MoonStoneSwordItem> MOON_STONE_SWORD =
+        ITEMS.register("moon_stone_sword", () -> new MoonStoneSwordItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final DeferredHolder<Item, MoonStoneAxeItem> MOON_STONE_AXE =
+        ITEMS.register("moon_stone_axe", () -> new MoonStoneAxeItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final DeferredHolder<Item, PickaxeItem> MOON_STONE_PICKAXE =
+        ITEMS.register("moon_stone_pickaxe", () -> new PickaxeItem(MoonStoneTools.TIER,
+            new Item.Properties().rarity(Rarity.UNCOMMON).attributes(PickaxeItem.createAttributes(MoonStoneTools.TIER, 1.0F, -2.8F))));
+
+    public static final DeferredHolder<Item, ShovelItem> MOON_STONE_SHOVEL =
+        ITEMS.register("moon_stone_shovel", () -> new ShovelItem(MoonStoneTools.TIER,
+            new Item.Properties().rarity(Rarity.UNCOMMON).attributes(ShovelItem.createAttributes(MoonStoneTools.TIER, 1.5F, -3.0F))));
+
+    public static final DeferredHolder<Item, HoeItem> MOON_STONE_HOE =
+        ITEMS.register("moon_stone_hoe", () -> new HoeItem(MoonStoneTools.TIER,
+            new Item.Properties().rarity(Rarity.UNCOMMON).attributes(HoeItem.createAttributes(MoonStoneTools.TIER, -2.0F, -1.0F))));
+
+    public static final DeferredHolder<Item, MoonStoneArmorItem> MOON_STONE_HELMET =
+        ITEMS.register("moon_stone_helmet", () -> new MoonStoneArmorItem(MOON_STONE_ARMOR_MATERIAL, ArmorItem.Type.HELMET,
+            new Item.Properties().rarity(Rarity.UNCOMMON).durability(ArmorItem.Type.HELMET.getDurability(26))));
+
+    public static final DeferredHolder<Item, MoonStoneArmorItem> MOON_STONE_CHESTPLATE =
+        ITEMS.register("moon_stone_chestplate", () -> new MoonStoneArmorItem(MOON_STONE_ARMOR_MATERIAL, ArmorItem.Type.CHESTPLATE,
+            new Item.Properties().rarity(Rarity.UNCOMMON).durability(ArmorItem.Type.CHESTPLATE.getDurability(26))));
+
+    public static final DeferredHolder<Item, MoonStoneArmorItem> MOON_STONE_LEGGINGS =
+        ITEMS.register("moon_stone_leggings", () -> new MoonStoneArmorItem(MOON_STONE_ARMOR_MATERIAL, ArmorItem.Type.LEGGINGS,
+            new Item.Properties().rarity(Rarity.UNCOMMON).durability(ArmorItem.Type.LEGGINGS.getDurability(26))));
+
+    public static final DeferredHolder<Item, MoonStoneArmorItem> MOON_STONE_BOOTS =
+        ITEMS.register("moon_stone_boots", () -> new MoonStoneArmorItem(MOON_STONE_ARMOR_MATERIAL, ArmorItem.Type.BOOTS,
+            new Item.Properties().rarity(Rarity.UNCOMMON).durability(ArmorItem.Type.BOOTS.getDurability(26))));
 
     // 月石碎片堆：9 个碎片压缩合成（参考 TF 装甲碎片堆），烧炼成月石砖
     public static final DeferredHolder<Item, Item> MOON_STONE_SHARD_PILE =
@@ -203,6 +389,14 @@ public class TwilightMoonshine {
     public static final DeferredHolder<Item, SpawnEggItem> MOON_RABBIT_SPAWN_EGG =
         SPAWN_EGGS.register("moon_rabbit_spawn_egg", () -> new SpawnEggItem(
             MOON_RABBIT.value(), 0xFFFFFF, 0x43364E, new Item.Properties()));
+
+    public static final DeferredHolder<Item, SpawnEggItem> MUSHROOM_MONSTER_SPAWN_EGG =
+        SPAWN_EGGS.register("mushroom_monster_spawn_egg", () -> new SpawnEggItem(
+            MUSHROOM_MONSTER.value(), 0xC62E34, 0xEAE0CC, new Item.Properties()));
+
+    public static final DeferredHolder<Item, SpawnEggItem> MUSHROOM_KING_SPAWN_EGG =
+        SPAWN_EGGS.register("mushroom_king_spawn_egg", () -> new SpawnEggItem(
+            MUSHROOM_KING.value(), 0x7A38C4, 0xF2C85B, new Item.Properties()));
 
     // --- Mob effects ---
     public static final DeferredRegister<MobEffect> MOB_EFFECTS =
@@ -295,10 +489,8 @@ public class TwilightMoonshine {
     public static final DeferredHolder<CriterionTrigger<?>, EmbraceProximityTrigger> MOON_RABBIT_INFLATE_TRIGGER =
         CRITERION_TRIGGERS.register("moon_rabbit_inflate", EmbraceProximityTrigger::new);
 
-    // TODO 满月终临（未完成，临时禁用）：
-    // 满月终临：在暮色森林中成功使用一次月之铃（MoonBellItem.use 服务端分支）
-    // public static final DeferredHolder<CriterionTrigger<?>, EmbraceProximityTrigger> MOON_BELL_USED_TRIGGER =
-    //     CRITERION_TRIGGERS.register("moon_bell_used", EmbraceProximityTrigger::new);
+    public static final DeferredHolder<CriterionTrigger<?>, EmbraceProximityTrigger> MOON_BELL_USED_TRIGGER =
+        CRITERION_TRIGGERS.register("moon_bell_used", EmbraceProximityTrigger::new);
 
     // 光之川：发光状态下靠近迷雾狼/游魂 4 格内（RecipeLearningEvents.checkAlloyFromLuredMobs 纯靠近判据）
     public static final DeferredHolder<CriterionTrigger<?>, EmbraceProximityTrigger> LURE_APPROACH_TRIGGER =
@@ -338,10 +530,50 @@ public class TwilightMoonshine {
         SOUNDS.register("moon_rabbit.sneeze", () -> SoundEvent.createVariableRangeEvent(
             ResourceLocation.fromNamespaceAndPath(MODID, "moon_rabbit.sneeze")));
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_MONSTER_AMBIENT =
+        SOUNDS.register("mushroom_monster.ambient", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_monster.ambient")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_MONSTER_HURT =
+        SOUNDS.register("mushroom_monster.hurt", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_monster.hurt")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_MONSTER_DEATH =
+        SOUNDS.register("mushroom_monster.death", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_monster.death")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_MONSTER_STEP =
+        SOUNDS.register("mushroom_monster.step", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_monster.step")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_MONSTER_SPORE =
+        SOUNDS.register("mushroom_monster.spore", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_monster.spore")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_MONSTER_ATTACK =
+        SOUNDS.register("mushroom_monster.attack", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_monster.attack")));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_KING_AMBIENT =
+        SOUNDS.register("mushroom_king.ambient", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_king.ambient")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_KING_HURT =
+        SOUNDS.register("mushroom_king.hurt", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_king.hurt")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_KING_DEATH =
+        SOUNDS.register("mushroom_king.death", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_king.death")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_KING_SPORE_NOVA =
+        SOUNDS.register("mushroom_king.spore_nova", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_king.spore_nova")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_KING_SUMMON =
+        SOUNDS.register("mushroom_king.summon", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_king.summon")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSHROOM_KING_ATTACK =
+        SOUNDS.register("mushroom_king.attack", () -> SoundEvent.createVariableRangeEvent(
+            ResourceLocation.fromNamespaceAndPath(MODID, "mushroom_king.attack")));
+
     public TwilightMoonshine(IEventBus modEventBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 
         MAP_DECORATIONS.register(modEventBus);
+        VILLAGER_TYPES.register(modEventBus);
+        ARMOR_MATERIALS.register(modEventBus);
         STRUCTURE_TYPES.register(modEventBus);
         STRUCTURE_PIECE_TYPES.register(modEventBus);
         ENTITY_TYPES.register(modEventBus);

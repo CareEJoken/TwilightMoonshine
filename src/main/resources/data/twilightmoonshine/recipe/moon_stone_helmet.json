@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": {
+      "item": "twilightmoonshine:moon_stone_brick"
+    }
+  },
+  "pattern": [
+    "###",
+    "# #"
+  ],
+  "result": {
+    "id": "twilightmoonshine:moon_stone_helmet",
+    "count": 1
+  }
+}

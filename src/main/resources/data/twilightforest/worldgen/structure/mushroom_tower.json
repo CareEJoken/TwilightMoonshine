@@ -13,7 +13,20 @@
     "axolotls": { "bounding_box": "full", "spawns": [] },
     "creature": { "bounding_box": "full", "spawns": [] },
     "misc": { "bounding_box": "full", "spawns": [] },
-    "monster": { "bounding_box": "full", "spawns": [] },
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "twilightmoonshine:mushroom_monster",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 12
+        }
+      ]
+    },
     "underground_water_creature": { "bounding_box": "full", "spawns": [] },
     "water_ambient": { "bounding_box": "full", "spawns": [] },
     "water_creature": { "bounding_box": "full", "spawns": [] }
