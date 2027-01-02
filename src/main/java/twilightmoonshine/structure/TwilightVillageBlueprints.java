@@ -580,7 +580,7 @@ public final class TwilightVillageBlueprints {
         BlockState beets = Blocks.BEETROOTS.defaultBlockState().setValue(BeetrootBlock.AGE, 3);
 
         for (int z = 1; z <= 7; z++) {
-            bp.set(5, 0, z, (z >= 2 && z <= 6) ? Blocks.WATER.defaultBlockState() : VoxelBlueprint.cobbleState(5, 0, z));
+            bp.set(5, 0, z, (z == 2 || z == 3 || z == 5 || z == 6) ? Blocks.WATER.defaultBlockState() : VoxelBlueprint.cobbleState(5, 0, z));
             for (int x = 1; x <= 4; x++) {
                 bp.set(x, 0, z, wetFarm);
                 bp.set(x, 1, z, z <= 4 ? wheat : carrots);
@@ -590,20 +590,13 @@ public final class TwilightVillageBlueprints {
                 bp.set(x, 1, z, z <= 4 ? potatoes : beets);
             }
         }
-        bp.set(5, 1, 1, Blocks.COMPOSTER.defaultBlockState());
+        bp.set(5, 1, 4, Blocks.COMPOSTER.defaultBlockState());
         bp.set(5, 0, 7, VoxelBlueprint.cobbleState(5, 0, 7));
 
         int[][] posts = {{0, 0}, {10, 0}, {0, 8}, {10, 8}};
         for (int[] post : posts) {
             bp.set(post[0], 1, post[1], VoxelBlueprint.strippedCanopyLog(Direction.Axis.Y));
-            bp.set(post[0], 2, post[1], TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-            bp.set(post[0], 3, post[1], fireflyJar());
-        }
-        for (int x = 1; x <= 9; x++) {
-            bp.set(x, 1, 0, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-            if (x != 5) {
-                bp.set(x, 1, 8, TFBlocks.TWILIGHT_OAK_FENCE.get().defaultBlockState());
-            }
+            bp.set(post[0], 2, post[1], fireflyJar());
         }
         bp.set(1, 1, 1, Blocks.HAY_BLOCK.defaultBlockState());
         bp.set(2, 1, 1, Blocks.HAY_BLOCK.defaultBlockState());
