@@ -258,7 +258,7 @@ public class TwilightVillageDecorPiece extends StructurePiece {
         if (barrelGround != null) {
             BlockState container = ((this.variantSeed & 1) == 0)
                 ? Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP)
-                : Blocks.COMPOSTER.defaultBlockState();
+                : TFBlocks.TWILIGHT_OAK_LOG.get().defaultBlockState();
             if (tryPlaceAbove(level, chunkBB, barrelGround, 1, container)) {
                 tryPlaceAbove(level, chunkBB, barrelGround, 2, TFBlocks.FIREFLY_JAR.get().defaultBlockState());
             }
