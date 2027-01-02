@@ -490,10 +490,10 @@ public final class MushroomTowerDecor {
 	private static void buildTimberFramedWindows(TFStructureComponentOldAccessor access, WorldGenLevel world, BoundingBox sbb,
 												 BoundingBox box, int c, int diameter, int hollow, int floors, int size,
 												 int ladderX, int ladderZ, List<BlockPos> openings) {
-		BlockState glassNS = Blocks.GLASS_PANE.defaultBlockState()
+		BlockState glassNS = TFBlocks.CANOPY_WINDOW_PANE.get().defaultBlockState()
 			.setValue(IronBarsBlock.NORTH, true)
 			.setValue(IronBarsBlock.SOUTH, true);
-		BlockState glassEW = Blocks.GLASS_PANE.defaultBlockState()
+		BlockState glassEW = TFBlocks.CANOPY_WINDOW_PANE.get().defaultBlockState()
 			.setValue(IronBarsBlock.EAST, true)
 			.setValue(IronBarsBlock.WEST, true);
 		BlockState sillSlab = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
@@ -576,7 +576,7 @@ public final class MushroomTowerDecor {
 		BlockState spruceSlabBot = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
 		BlockState spruceSlabTop = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
 		BlockState darkOakSlabTop = Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
-		BlockState windowPane = Blocks.GLASS_PANE.defaultBlockState()
+		BlockState windowPane = TFBlocks.CANOPY_WINDOW_PANE.get().defaultBlockState()
 			.setValue(IronBarsBlock.EAST, true)
 			.setValue(IronBarsBlock.WEST, true);
 		BlockState bracketNear = Blocks.DARK_OAK_STAIRS.defaultBlockState()
